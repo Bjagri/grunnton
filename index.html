@@ -711,6 +711,13 @@ button.opt[aria-pressed="true"],.opts-rhythm button[aria-pressed="true"]{backgro
 @keyframes bgPop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .bg-hist{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
 .bg-hi{background:color-mix(in srgb,var(--cc) 22%,var(--surface));border-radius:12px;padding:4px 10px;font-weight:600;font-size:.88rem}
+@media screen{#tbPrintBox{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}}
+.tb-card .bg-cell{aspect-ratio:1.5;padding:4px}
+.tb-cell svg{width:100%;height:auto;display:block;color:var(--ink)}
+.tb-card .bg-grid{gap:6px}
+.tb-big{width:auto;min-width:96px;padding:6px 16px}.tb-big svg{height:84px;width:auto;display:block}
+.tb-hist{display:flex;flex-wrap:wrap;gap:6px}.tb-hi{padding:2px 6px}.tb-hi svg{height:40px;width:auto;display:block}
+.bg-grid.mini:has(.tb-cell){max-width:520px}.bg-grid.mini .tb-cell{aspect-ratio:1.3;background:var(--tint)}.bg-grid.mini .tb-cell.hit{background:color-mix(in srgb,var(--snare) 35%,var(--surface))}
 .bg-check{display:flex;flex-direction:column;gap:10px}
 .bg-grid.mini{max-width:320px}.bg-grid.mini .bg-cell{border-radius:12px;background:var(--tint);font-size:.85rem}
 .bg-grid.mini .bg-cell.hit{background:color-mix(in srgb,var(--snare) 35%,var(--surface))}
@@ -724,6 +731,17 @@ button.opt[aria-pressed="true"],.opts-rhythm button[aria-pressed="true"]{backgro
   body.print-bingo .bg-card:nth-child(2n){break-after:page}
   body.print-bingo .bg-grid{width:100mm;margin:0 auto}
   body.print-bingo .bg-card[style*="--s:5"] .bg-grid{width:104mm}
+}
+@media print{
+  body.print-tbingo *{visibility:hidden}
+  body.print-tbingo #tbPrintBox,body.print-tbingo #tbPrintBox *{visibility:visible}
+  body.print-tbingo #tbPrintBox{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:1fr;gap:0}
+  body.print-tbingo .bg-card{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none;border:1.5px solid #ddd;break-inside:avoid;height:132mm;margin:0 auto 5mm;width:176mm;justify-content:space-between;overflow:hidden}
+  body.print-tbingo .bg-card:nth-child(2n){break-after:page}
+  body.print-tbingo .bg-grid{width:162mm;margin:0 auto}
+  body.print-tbingo .bg-card[style*="--s:3"] .bg-grid{width:126mm}
+  body.print-tbingo .tb-card .bg-cell{aspect-ratio:1.9;border-radius:10px;padding:2mm}
+  body.print-tbingo .tb-card[style*="--s:5"] .bg-cell{aspect-ratio:1.9}
 }
 /* skrunsaga: punkturinn */
 .ds{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -1203,11 +1221,23 @@ button.opt[aria-pressed="true"],.opts-rhythm button[aria-pressed="true"]{backgro
 <!-- ================= BINGÓ ================= -->
 <section class="view stack-lg" data-view="bingo" hidden>
   <div class="vm-head">
+    <div class="vm-tabs" role="tablist"><a role="tab" href="#bingo" aria-selected="true">Tónbila-bingó</a><a role="tab" href="#taktbingo" aria-selected="false">Takt-bingó</a></div>
     <p class="eyebrow">Hópleikur · tónbil</p>
     <h1>Tónfræði-bingó</h1>
     <p class="lede">Prentaðu bingóspjöld, kennarinn spilar tónbil og nemendur merkja við þau sem þeir heyra. Fyrst til að fylla röð lárétt, lóðrétt eða á ská hrópar „Bingó!“</p>
   </div>
   <div id="bingoBox" class="stack-lg"></div>
+</section>
+
+<!-- ================= TAKT-BINGÓ ================= -->
+<section class="view stack-lg" data-view="taktbingo" hidden>
+  <div class="vm-head">
+    <div class="vm-tabs" role="tablist"><a role="tab" href="#bingo" aria-selected="false">Tónbila-bingó</a><a role="tab" href="#taktbingo" aria-selected="true">Takt-bingó</a></div>
+    <p class="eyebrow">Hópleikur · hrynur</p>
+    <h1>Takt-bingó</h1>
+    <p class="lede">Prentaðu bingóspjöld með töktum í 4/4. Kennarinn spilar takt og nemendur finna hrynmynstrið á spjaldinu sínu. Fyrst til að fylla röð lárétt, lóðrétt eða á ská hrópar „Bingó!“</p>
+  </div>
+  <div id="tbingoBox" class="stack-lg"></div>
 </section>
 
 <!-- ================= LÖGIN ================= -->
@@ -1758,7 +1788,7 @@ function route(){let h=(location.hash||"#forsida").slice(1);if(h==="heim")h="for
   let v=document.querySelector(`section.view[data-view="${lvm?"lvlota":h}"]`);if(!v){h="forsida";v=document.querySelector('[data-view="forsida"]');}
   document.querySelectorAll("section.view").forEach(s=>{s.hidden=s!==v;});
   v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter");
-  const navKey=h.startsWith("lota-")||lvm?"lotur":h==="lvprof"?"aefingar":["dagsins","kapphlaup","log","songur","semja","hlaup","bingo","aefingar","grunnprof","syniprof"].includes(h)?"aefingar":h;
+  const navKey=h.startsWith("lota-")||lvm?"lotur":h==="lvprof"?"aefingar":["dagsins","kapphlaup","log","songur","semja","hlaup","bingo","taktbingo","aefingar","grunnprof","syniprof"].includes(h)?"aefingar":h;
   document.querySelectorAll("nav.links a").forEach(a=>a.dataset.nav===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   CUR_LOTA=h.startsWith("lota-")?+h.split("-")[1]:0;
   const fab=document.getElementById("gbFab"),dr=document.getElementById("gbDrawer");fab.hidden=!CUR_LOTA;dr.hidden=true;fab.setAttribute("aria-expanded","false");
@@ -1775,6 +1805,7 @@ function route(){let h=(location.hash||"#forsida").slice(1);if(h==="heim")h="for
   if(h==="aefingar"&&typeof hubRender==="function")hubRender();
   if(h==="hlaup"&&typeof hlaupHome==="function")hlaupHome();
   if(h==="bingo"&&typeof bingoRender==="function")bingoRender();
+  if(h==="taktbingo"&&typeof tbingoRender==="function")tbingoRender();
   if(typeof storyInit==="function")storyInit(document.querySelector("section.view:not([hidden])"));
   if(window.ScrollTrigger)requestAnimationFrame(()=>ScrollTrigger.refresh());
   if(typeof hubCrumbs==="function")hubCrumbs();
@@ -3721,7 +3752,8 @@ const HUB=[
   {h:"#dagsins",ic:"dagsins",n:"Æfing dagsins",d:"Stutt blönduð æfing úr öllu efninu.",c:"--perc"},
   {h:"#kapphlaup",ic:"kapphlaup",n:"Kapphlaup",d:"Eins mörg svör og þú getur á móti klukkunni.",c:"--snare"},
   {h:"#hlaup",ic:"hlaup",n:"Tónbilahlaupið",d:"Heyrðu tónbilið og hlauptu í gegnum réttu hurðina.",c:"--accent"},
-  {h:"#bingo",ic:"bingo",n:"Tónfræði-bingó",d:"Prentaðu bingóspjöld með tónbilum og spilaðu í hóp.",c:"--tone"}]},
+  {h:"#bingo",ic:"bingo",n:"Tónfræði-bingó",d:"Prentaðu bingóspjöld með tónbilum og spilaðu í hóp.",c:"--tone"},
+  {h:"#taktbingo",ic:"bingo",n:"Takt-bingó",d:"Bingóspjöld með töktum í 4/4: hlustaðu á hryninn og finndu hann á spjaldinu.",c:"--hat"}]},
  {g:"Grunnprófið",items:[
   {h:"#grunnprof",ic:"grunnprof",n:"Grunnprófið",d:"Hvernig prófið er byggt upp, hvar þú stendur og framvinda til kennara.",c:"--kick"},
   {h:"#syniprof",ic:"syniprof",n:"Sýnipróf",d:"Breytilegt æfingapróf með sama sniði og grunnprófið.",c:"--snare"}]},
@@ -3743,7 +3775,7 @@ function hubRender(){const h=document.getElementById("hub");if(!h||h._r)return;h
 function toolJump(id){const t=document.getElementById(id);if(!t)return false;const v=t.closest("section.view");if(!v)return false;
   history.replaceState(null,"","#"+v.dataset.view);route();const box=t.closest(".ex,.block,figure")||t;
   setTimeout(()=>{box.scrollIntoView({behavior:"smooth",block:"start"});box.classList.add("flash-in");setTimeout(()=>box.classList.remove("flash-in"),1600);},120);return true;}
-function hubCrumbs(){["dagsins","kapphlaup","songur","log","semja","hlaup","bingo","grunnprof","syniprof"].forEach(v=>{const s=document.querySelector(`section.view[data-view="${v}"] .vm-head`);if(s&&!s.querySelector(".crumb"))s.prepend(el("a",{class:"crumb",href:"#aefingar"},"← Æfingar"));});}
+function hubCrumbs(){["dagsins","kapphlaup","songur","log","semja","hlaup","bingo","taktbingo","grunnprof","syniprof"].forEach(v=>{const s=document.querySelector(`section.view[data-view="${v}"] .vm-head`);if(s&&!s.querySelector(".crumb"))s.prepend(el("a",{class:"crumb",href:"#aefingar"},"← Æfingar"));});}
 
 /* ============ TÓNFRÆÐI-BINGÓ ============ */
 const BG_IV=[["L2",2,1,"Lítil tvíund"],["S2",2,2,"Stór tvíund"],["L3",3,3,"Lítil þríund"],["S3",3,4,"Stór þríund"],["H4",4,5,"Hrein ferund"],["St4",4,6,"Stækkuð ferund"],["H5",5,7,"Hrein fimmund"],["L6",6,8,"Lítil sexund"],["S6",6,9,"Stór sexund"],["L7",7,10,"Lítil sjöund"],["S7",7,11,"Stór sjöund"],["H8",8,12,"Hrein áttund"]];
@@ -3810,6 +3842,78 @@ function bingoRender(){const h=document.getElementById("bingoBox");if(!h)return;
     const win=lines.filter(l=>l.every(i=>hit[i]));
     res.innerHTML=`<div class="bg-check"><p><b>${win.length?"Bingó! Röð er full.":"Ekki enn komin heil röð."}</b> Bleikt = tónbil sem hefur verið kallað.</p><div class="bg-grid mini" style="--s:${S}">${cells.map((c,i)=>`<div class="bg-cell${hit[i]?" hit":""}${win.some(l=>l.includes(i))?" win":""}">${c?`<b>${c.iv[0]}</b>`:"Frítt"}</div>`).join("")}</div></div>`;};
   upd();}
+
+/* ============ TAKT-BINGÓ ============ */
+/* hryngildi sem fylla heil slög, svo hver taktur sé skýr í 4/4 */
+const TB_LV={
+ g:{n:"Grunnur",d:"Fjórðapartar, áttundapartar, hálf- og heilnótur og þagnir",tk:[["q",5],["ee",4],["qr",2],["h",3],["h.",1],["w",1],["hr",1]]},
+ p:{n:"Punktur og samfella",d:"Bætir við punkteruðum fjórðaparti og tí-ta-tí",tk:[["q",4],["ee",4],["qr",2],["h",2],["q.e",3],["eqe",3],["hr",1]]},
+ s:{n:"Sextándupartar",d:"Bætir við tí-ri-tí-ri",tk:[["q",4],["ee",4],["qr",2],["h",2],["ssss",4],["q.e",2],["eqe",2]]}};
+const TB={lv:store.get("tbLv")||"g",size:store.get("tbSize")||4,n:store.get("tbN")||6,syl:store.get("tbSyl")||"no",seed:store.get("tbSeed")||(1+Math.floor(Math.random()*9e5)),calls:[],cur:null,reveal:false,bpm:store.get("tbBpm")||84};
+const tbBeats=tk=>RT[tk].b.reduce((a,b)=>a+b,0);
+function tbBar(R,lv){const L=TB_LV[lv].tk,out=[];let r=4,g=0;
+  while(r>0&&g++<40){const c=L.filter(([tk])=>tbBeats(tk)<=r&&!(tk==="w"&&r!==4)&&!(tk==="h."&&r<3)),tot=c.reduce((a,x)=>a+x[1],0);let p=R()*tot,tk=c[0][0];for(const [k,w] of c){if((p-=w)<0){tk=k;break;}}out.push(tk);r-=tbBeats(tk);}
+  return out;}
+/* sameiginlegur hrynbanki leiksins: kallarinn og öll spjöldin draga úr honum */
+function tbPool(){const R=bgRand(TB.seed*7+TB.lv.charCodeAt(0)),seen=new Set(),P=[];let g=0;
+  while(P.length<30&&g++<3000){const b=tbBar(R,TB.lv),k=b.join(" ");
+    /* forðast taktinn sem er bara þögn og of mörg eins slög */
+    if(seen.has(k)||b.every(t=>RT[t].rest)||(b.filter(t=>RT[t].rest).length>2))continue;seen.add(k);P.push({k,b,c:BG_PAL[P.length%BG_PAL.length]});}
+  return P;}
+function tbCard(no){const pool=tbPool(),R=bgRand(TB.seed*1000+no+77),N=TB.size*TB.size,free=TB.size%2===1;
+  const bag=pool.slice().sort(()=>R()-.5),cells=[];for(let i=0;i<N;i++){if(free&&i===(N-1)/2){cells.push(null);continue;}cells.push(bag.pop());}
+  return cells;}
+const tbSVG=(b,syl)=>rhythmSVG([b],{syll:syl}).replace(/ width="[\d.]+"/,"").replace(/viewBox="0 0 ([\d.]+) 82"/,(m,w)=>{const W=Math.max(+w,215);return `viewBox="${(+w-W)/2+1} 8 ${W} ${syl?70:48}"`;});
+function tbCardHTML(no){const cells=tbCard(no),S=TB.size,syl=TB.syl==="yes";
+  const deco=`<ellipse cx="10" cy="22" rx="5.4" ry="3.9" transform="rotate(-18 10 22)" fill="${BG_PAL[0]}"/><line x1="15" y1="21" x2="15" y2="6" stroke="${BG_PAL[0]}" stroke-width="2"/><ellipse cx="28" cy="22" rx="5.4" ry="3.9" transform="rotate(-18 28 22)" fill="${BG_PAL[1]}"/><line x1="33" y1="21" x2="33" y2="6" stroke="${BG_PAL[1]}" stroke-width="2"/><ellipse cx="44" cy="22" rx="5.4" ry="3.9" transform="rotate(-18 44 22)" fill="${BG_PAL[1]}"/><line x1="49" y1="21" x2="49" y2="6" stroke="${BG_PAL[1]}" stroke-width="2"/><rect x="32" y="5" width="18" height="3.6" fill="${BG_PAL[1]}"/><ellipse cx="62" cy="22" rx="5.4" ry="3.9" transform="rotate(-18 62 22)" fill="${BG_PAL[3]}"/><line x1="67" y1="21" x2="67" y2="6" stroke="${BG_PAL[3]}" stroke-width="2"/>`;
+  return `<article class="bg-card tb-card" style="--s:${S}">
+   <header class="bg-ch"><svg viewBox="0 0 74 30" class="bg-deco" aria-hidden="true">${deco}</svg><div><b>Takt-bingó</b><small>Hrynur eftir heyrn · 4/4</small></div><span class="bg-no">Spjald ${no}</span></header>
+   <div class="bg-grid">${cells.map(c=>c?`<div class="bg-cell tb-cell" style="--cc:${c.c}">${tbSVG(c.b,syl)}</div>`
+     :`<div class="bg-cell free"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="var(--tone)"/><ellipse cx="17" cy="22" rx="7" ry="5" transform="rotate(-18 17 22)" fill="var(--snare)"/><rect x="22.6" y="6" width="2.2" height="16" rx="1" fill="var(--snare)"/></svg><b>Frítt</b></div>`).join("")}</div>
+   <footer class="bg-cf"><span>Nafn: ______________________</span><span class="bg-seed">Leikur ${TB.seed}${TB.lv.toUpperCase()}</span></footer></article>`;}
+function tbingoRender(){const h=document.getElementById("tbingoBox");if(!h)return;
+  h.innerHTML=`<div class="bg-setup">
+   <div class="bg-row"><span class="bg-lab">Hryngildi</span><div class="seg" id="tbLv">${Object.entries(TB_LV).map(([k,x])=>`<button data-v="${k}" aria-pressed="${TB.lv===k}" title="${x.d}">${x.n}</button>`).join("")}</div></div>
+   <p class="muted" style="font-size:.9rem;margin:-4px 0 0">${TB_LV[TB.lv].d}.</p>
+   <div class="bg-row"><span class="bg-lab">Stærð</span><div class="seg" id="tbSize">${[3,4,5].map(n=>`<button data-v="${n}" aria-pressed="${TB.size===n}">${n}×${n}</button>`).join("")}</div>
+     <span class="bg-lab">Á reitunum</span><div class="seg" id="tbSyl">${[["no","Bara nótur"],["yes","Nótur + taktorð"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${TB.syl===v}">${t}</button>`).join("")}</div></div>
+   <div class="bg-row"><span class="bg-lab">Fjöldi spjalda</span><input type="number" id="tbN" min="1" max="40" value="${TB.n}" style="width:80px">
+     <button class="primary" id="tbNew">Ný spjöld</button><button id="tbPrint">${FI.pencil} Prenta spjöldin</button></div>
+   <p class="muted" style="font-size:.9rem">Tvö spjöld fara á hverja A4-síðu. Hvert spjald er ólíkt og hefur númer, svo hægt sé að athuga það.</p></div>
+   <section class="bg-caller"><div class="bg-cl-head"><h2>Kalla upp</h2><span class="muted" id="tbCount"></span></div>
+    <div class="bg-cl-main"><div class="bg-now tb-now" id="tbNow"></div>
+     <div class="row"><button class="primary btn-big" id="tbNext">▶ Næsti taktur</button><button id="tbRep">${FI.replay} Aftur</button><button id="tbShowAns">Sýna svar</button>
+      <label class="spd"><span class="spd-l">Hraði</span><input type="range" id="tbBpm" min="50" max="132" value="${TB.bpm}"><span class="spd-v">${TB.bpm}</span></label></div></div>
+    <p class="muted" style="font-size:.9rem;margin:0">Fjögur tikk telja inn, svo kemur takturinn. Nemendur finna hrynmynstrið á spjaldinu og merkja við.</p>
+    <div class="bg-hist tb-hist" id="tbHist"></div>
+    <div class="row"><label for="tbChk" class="bg-lab">Bingó! Athuga spjald nr.</label><input type="number" id="tbChk" min="1" max="99" style="width:80px"><button id="tbChkGo">Athuga</button><button id="tbReset" class="small">Byrja nýjan leik</button></div>
+    <div id="tbChkRes"></div></section>
+   <a class="next-card" href="#t~exRhythmHear" style="--c:var(--hat)"><span class="nc-num">→</span><span class="nc-t"><small>Eftir bingóið</small><b>Hrynur eftir heyrn</b><span>Æfðu hrynheyrnina áfram, ein(n) og í þínum hraða.</span></span><span class="nc-go" aria-hidden="true">→</span></a>
+   <div id="tbPrintBox" class="bg-cards">${Array.from({length:TB.n},(_,i)=>tbCardHTML(i+1)).join("")}</div>`;
+  const save=()=>{store.set("tbLv",TB.lv);store.set("tbSize",TB.size);store.set("tbN",TB.n);store.set("tbSyl",TB.syl);store.set("tbSeed",TB.seed);store.set("tbBpm",TB.bpm);};
+  const redraw=()=>{save();h.querySelector("#tbPrintBox").innerHTML=Array.from({length:TB.n},(_,i)=>tbCardHTML(i+1)).join("");};
+  h.querySelectorAll("#tbLv button").forEach(b=>b.onclick=()=>{TB.lv=b.dataset.v;TB.calls=[];TB.cur=null;save();tbingoRender();});
+  h.querySelectorAll("#tbSize button").forEach(b=>b.onclick=()=>{TB.size=+b.dataset.v;h.querySelectorAll("#tbSize button").forEach(x=>x.setAttribute("aria-pressed",x===b));redraw();});
+  h.querySelectorAll("#tbSyl button").forEach(b=>b.onclick=()=>{TB.syl=b.dataset.v;h.querySelectorAll("#tbSyl button").forEach(x=>x.setAttribute("aria-pressed",x===b));redraw();});
+  h.querySelector("#tbN").onchange=e=>{TB.n=Math.max(1,Math.min(40,+e.target.value||1));e.target.value=TB.n;redraw();};
+  h.querySelector("#tbNew").onclick=()=>{TB.seed=1+Math.floor(Math.random()*9e5);TB.calls=[];TB.cur=null;save();tbingoRender();};
+  h.querySelector("#tbPrint").onclick=()=>{document.body.classList.add("print-tbingo");setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove("print-tbingo"),400);},60);};
+  const rg=h.querySelector("#tbBpm");rg.oninput=()=>{TB.bpm=+rg.value;rg.nextElementSibling.textContent=TB.bpm;save();};
+  const playCur=()=>{if(TB.cur)playRhythm([TB.cur.b],4,TB.bpm,true);};
+  const upd=()=>{h.querySelector("#tbCount").textContent=TB.calls.length?`${TB.calls.length} taktar kallaðir`:"";
+    h.querySelector("#tbNow").innerHTML=TB.cur?`<span class="bg-big tb-big" style="--cc:${TB.cur.c}">${TB.reveal?tbSVG(TB.cur.b,true):"?"}</span><span class="muted">Taktur nr. ${TB.calls.length}</span>`:`<span class="muted">Ýttu á „Næsti taktur“ til að byrja.</span>`;
+    h.querySelector("#tbHist").innerHTML=TB.calls.slice(0,-1).reverse().map(c=>`<span class="bg-hi tb-hi" style="--cc:${c.c}">${tbSVG(c.b,false)}</span>`).join("");};
+  h.querySelector("#tbNext").onclick=()=>{const pool=tbPool(),called=new Set(TB.calls.map(c=>c.k));let left=pool.filter(p=>!called.has(p.k));if(!left.length)left=pool;
+    TB.cur=pick(left);TB.calls.push(TB.cur);TB.reveal=false;upd();playCur();};
+  h.querySelector("#tbRep").onclick=playCur;h.querySelector("#tbShowAns").onclick=()=>{TB.reveal=true;upd();};
+  h.querySelector("#tbReset").onclick=()=>{TB.calls=[];TB.cur=null;upd();h.querySelector("#tbChkRes").innerHTML="";};
+  h.querySelector("#tbChkGo").onclick=()=>{const no=+h.querySelector("#tbChk").value,res=h.querySelector("#tbChkRes");if(!no){res.innerHTML="";return;}
+    const called=new Set(TB.calls.map(c=>c.k)),cells=tbCard(no),S=TB.size,hit=cells.map(c=>!c||called.has(c.k));
+    const lines=[];for(let r=0;r<S;r++)lines.push([...Array(S)].map((_,c)=>r*S+c));for(let c=0;c<S;c++)lines.push([...Array(S)].map((_,r)=>r*S+c));lines.push([...Array(S)].map((_,i)=>i*S+i),[...Array(S)].map((_,i)=>i*S+S-1-i));
+    const win=lines.filter(l=>l.every(i=>hit[i]));
+    res.innerHTML=`<div class="bg-check"><p><b>${win.length?"Bingó! Röð er full.":"Ekki enn komin heil röð."}</b> Bleikt = taktur sem hefur verið kallaður.</p><div class="bg-grid mini" style="--s:${S}">${cells.map((c,i)=>`<div class="bg-cell tb-cell${hit[i]?" hit":""}${win.some(l=>l.includes(i))?" win":""}">${c?tbSVG(c.b,false):"<b>Frítt</b>"}</div>`).join("")}</div></div>`;};
+  upd();}
+
 
 /* ============ TÓNBILAHLAUPIÐ ============ */
 const HL={lv:[{n:"Byrjandi",k:["S2","S3","H5","H8"],opts:2,c:"--hat"},{n:"Áfram",k:["S2","L3","S3","H4","H5","H8"],opts:3,c:"--snare"},{n:"Meistari",k:["S2","L3","S3","H4","H5","S6","S7","H8"],opts:3,c:"--kick"}],raf:0};
