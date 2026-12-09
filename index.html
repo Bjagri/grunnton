@@ -711,6 +711,9 @@ button.opt[aria-pressed="true"],.opts-rhythm button[aria-pressed="true"]{backgro
 @keyframes bgPop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .bg-hist{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
 .bg-hi{background:color-mix(in srgb,var(--cc) 22%,var(--surface));border-radius:12px;padding:4px 10px;font-weight:600;font-size:.88rem}
+#paperBox{display:none}
+@media print{body.print-paper>*:not(#paperBox){display:none!important}body.print-paper *{visibility:hidden}body.print-paper #paperBox,body.print-paper #paperBox *{visibility:visible}
+  body.print-paper #paperBox{display:block;position:absolute;left:0;top:0;width:100%}body.print-paper #paperBox svg{display:block;width:100%;max-height:265mm;margin:0 auto}}
 @media screen{#tbPrintBox{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}}
 .tb-card .bg-cell{aspect-ratio:1.5;padding:4px}
 .tb-cell svg{width:100%;height:auto;display:block;color:var(--ink)}
@@ -2248,6 +2251,22 @@ function mountSing(card,mode){
   build();
 }
 
+/* ---- auð nótnablöð til prentunar ---- */
+function paperSVG(sz,cl){const W=186,H=268,gap=sz==="L"?3:2,sh=gap*4,piano=cl==="p",left=piano?9:2,right=W-2,top0=16;
+  const n=piano?(sz==="L"?4:6):(sz==="L"?8:12),inter=sz==="L"?14:10,unit=piano?sh*2+inter:sh,pitch=(H-top0-4)/n,ink="#1d1d1d";
+  const P=[`<text x="${left}" y="7" font-size="3.4" fill="#666" style="font-family:var(--f-body),sans-serif">Nafn: ____________________________</text><text x="${right}" y="7" text-anchor="end" font-size="3.4" fill="#666" style="font-family:var(--f-body),sans-serif">Dags.: ______________</text>`];
+  const staff=(y,c)=>{for(let l=0;l<5;l++)P.push(`<line x1="${left}" x2="${right}" y1="${y+l*gap}" y2="${y+l*gap}" stroke="${ink}" stroke-width="${sz==="L"?0.28:0.22}"/>`);
+    P.push(`<line x1="${right}" x2="${right}" y1="${y}" y2="${y+sh}" stroke="${ink}" stroke-width="0.3"/>`);
+    if(c==="g")P.push(`<text x="${left+1}" y="${y+gap*3.9}" font-size="${gap*4.2}" fill="${ink}" style="font-family:var(--f-music)">𝄞</text>`);
+    if(c==="f")P.push(`<text x="${left+1}" y="${y+gap*4.15}" font-size="${gap*4.8}" fill="${ink}" style="font-family:var(--f-music)">𝄢</text>`);};
+  for(let i=0;i<n;i++){const y0=top0+i*pitch+(pitch-unit)/2;
+    if(piano){const y1=y0+sh+inter;staff(y0,"g");staff(y1,"f");const yA=y0,yB=y1+sh,m=(yA+yB)/2,h=yB-yA,bx=left-1.5;
+      P.push(`<line x1="${left}" x2="${left}" y1="${yA}" y2="${yB}" stroke="${ink}" stroke-width="0.35"/><path d="M${bx} ${yA} C${bx-4} ${yA+h*0.12} ${bx} ${m-h*0.16} ${bx-3.6} ${m} C${bx} ${m+h*0.16} ${bx-4} ${yB-h*0.12} ${bx} ${yB}" fill="none" stroke="${ink}" stroke-width="0.9" stroke-linecap="round"/>`);}
+    else{staff(y0,cl);P.push(`<line x1="${left}" x2="${left}" y1="${y0}" y2="${y0+sh}" stroke="${ink}" stroke-width="0.3"/>`);}}
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Autt nótnablað">${P.join("")}</svg>`;}
+function paperPrint(sz,cl){let b=document.getElementById("paperBox");if(!b){b=document.createElement("div");b.id="paperBox";document.body.appendChild(b);}
+  b.innerHTML=paperSVG(sz,cl);document.body.classList.add("print-paper");
+  setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove("print-paper"),400);},60);}
 /* ---- stillingar (tannhjól) ---- */
 function saveSing(){store.set("sing",{oct:SING.oct,tol:SING.tol,clap:SING.clap,inst:SING.inst});}
 function renderSettings(){
@@ -2255,9 +2274,13 @@ function renderSettings(){
   const seg=(id,label,opts,cur)=>`<div class="set-row"><span class="set-l">${label}</span><div class="seg" id="${id}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join("")}</div></div>`;
   m.innerHTML=`<h3>Stillingar</h3>${seg("stOct","Röddin mín",[[0,"Há (barna- og kvenrödd)"],[-12,"Djúp (áttund neðar)"]],SING.oct)}${seg("stTol","Skekkjumörk",[[80,"Rúm"],[50,"Venjuleg"],[30,"Strangar"]],SING.tol)}${seg("stClap","Klapp",[["btn","Hnappur eða bilslá"],["mic","Hljóðnemi"]],SING.clap)}${seg("stDaily","Æfing dagsins á forsíðu",[["0","Fela"],["1","Sýna"]],store.get("dailyHome")===true?"1":"0")}${seg("stNames","Nótuheiti",[["h","<span class=\"no-hb\">h og b</span>"],["B","<span class=\"no-hb\">B og B♭</span>"]],HB.on?"B":"h")}
     <div class="set-row"><span class="set-l">Hraði tóndæma</span><div class="set-spd"></div></div>
+    <div class="set-row"><span class="set-l">Auð nótnablöð</span>${(()=>{const P=store.get("pap")||{sz:"L",cl:"g"};return `<div class="seg" id="stPapSz">${[["L","Stórir strengir (8)"],["M","Venjulegir (12)"]].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${P.sz===v}">${t}</button>`).join("")}</div><div class="seg" id="stPapCl">${[["0","Enginn lykill"],["g","G-lykill"],["f","F-lykill"],["p","Píanó"]].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${P.cl===v}">${t}</button>`).join("")}</div><button type="button" id="stPapGo" class="small">${FI.pencil} Prenta nótnablað</button>`;})()}</div>
     <p class="set-note">Gildir í öllum æfingum og vistast í þessum vafra.</p>`;
   m.querySelector(".set-spd").appendChild(speedCtl());
   const wire=(id,fn)=>m.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{m.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");fn(b.dataset.v);saveSing();});
+  const papSet=(k,v)=>{const P=store.get("pap")||{sz:"L",cl:"g"};P[k]=v;store.set("pap",P);};
+  wire("stPapSz",v=>papSet("sz",v));wire("stPapCl",v=>papSet("cl",v));
+  m.querySelector("#stPapGo").onclick=()=>{const P=store.get("pap")||{sz:"L",cl:"g"};paperPrint(P.sz,P.cl);};
   wire("stOct",v=>SING.oct=+v);wire("stDaily",v=>{store.set("dailyHome",v==="1");renderDailyCard();});wire("stNames",v=>{store.set("names",v);if((v==="B")!==HB.on)location.reload();});wire("stTol",v=>SING.tol=+v);
   wire("stClap",v=>{SING.clap=v;document.querySelectorAll("[data-tap]").forEach(c=>mountTap(c,{mode:c.dataset.tap,pool:c.dataset.pool.split(","),title:c.dataset.title}));});
   const open=v=>{m.hidden=!v;g.setAttribute("aria-expanded",v?"true":"false");g.classList.toggle("on",v);};
