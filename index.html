@@ -615,6 +615,26 @@ details summary{cursor:pointer;font-weight:600}
   body{background:#fff!important}
   header.top,.gb-fab{display:none!important}
 }
+/* prentefni kennara */
+@media print{body.print-area *{visibility:hidden}body.print-area .print-target,body.print-area .print-target *{visibility:visible}
+  body.print-area .print-target{display:block!important;position:absolute;left:0;top:0;width:100%}
+  body.print-area main>section:not(:has(.print-target)),body.print-area footer{display:none!important}
+  body.print-area .print-target .ws-sheet{box-shadow:none;padding:0}
+  body.print-area #teachBody>*:not(.print-target),body.print-area #teach>.vm-tabs,body.print-area section[data-view="kennari"]>.vm-head{display:none!important}}
+.up-print{display:none}
+.up-list{display:flex;flex-direction:column;gap:8px}
+.up-i{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 var(--line)}
+.up-i .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--tint);flex:none}.up-i .pc-t{flex:1;min-width:160px}
+.up-sol{flex-basis:100%}.up-sol .staffbox svg{max-width:100%;height:auto}
+.up-qs{display:flex;flex-direction:column;gap:14px}.up-q .up-rh{max-width:600px!important}.up-q>div:last-child{flex:1}.up-k{font-size:.85rem;color:#555;margin:0 0 4px}
+.up-q svg{max-width:100%;height:auto}.up-q>div:last-child svg{width:100%!important;max-width:470px;height:auto!important;max-height:none!important;min-width:0!important}.up-rh{width:100%;max-width:640px}
+.tsp-sheet{display:flex;flex-direction:column;gap:18px}
+.tsp-page{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+.tsp-card{position:relative;aspect-ratio:1.5;display:grid;place-items:center;padding:14% 6% 8%;border:1.5px dashed #bbb;margin:-0.75px;color:#111;background:#fff}
+.tsp-card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--cc)}
+.tsp-card svg{width:100%;height:auto}
+.tsp-ts{position:absolute;left:8px;top:12px;font-weight:800;font-size:.85rem;color:#444}.tsp-no{position:absolute;right:8px;top:12px;font-size:.75rem;color:#999}
+@media print{.tsp-sheet{gap:0}.tsp-page{border-radius:0;box-shadow:none;break-after:page;width:186mm;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tsp-page:last-child{break-after:auto}.tsp-card{aspect-ratio:auto;height:62mm}}
 /* lögin */
 .song-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .song-c{--c:var(--accent);display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 18px;border-radius:22px;text-align:left;min-height:96px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--surface)),var(--surface))}
@@ -3538,15 +3558,83 @@ function compInit(){if(!CP.c)compLoad();compRender();}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
 const PRINTABLE=["exNoteRead","wNote","exValues","exTS","exAccName","wAcc","wScale","exKeys","exIntRead","wInt","exChordRead","exPrimary","wChord","exTerms"];
-function keyPicker(id,keys,checked){const by={};keys.forEach(k=>{const L=DMETA[k][0];(by[L]=by[L]||[]).push(k);});
-  return `<div class="kp" id="${id}">${Object.keys(by).sort((a,b)=>a-b).map(L=>`<fieldset><legend>Lota ${L} · ${LOTUR[L-1].s}</legend>${by[L].map(k=>`<label class="chk" for="${id}_${k}"><input type="checkbox" id="${id}_${k}" value="${k}" ${checked.includes(k)?"checked":""}> ${DMETA[k][1]}</label>`).join("")}</fieldset>`).join("")}</div>`;}
+const PRINT_X={mOct:["Miðnám","Nótur og áttundaheiti"],mInt:["Miðnám","Öll tónbil"],mTriad:["Miðnám","Þríhljómar"],mInv:["Miðnám","Hljómhvörf"],mDegree:["Miðnám","Heiti tónstigasæta"],mRel:["Miðnám","Skyldar tóntegundir"],mKeyRead:["Miðnám","Tóntegund laglínu"],mTerms:["Miðnám","Ítölsk orð"],
+ w_mWScale:["Miðnám","Skrifaðu dúrtónstiga"],w_mWMinor:["Miðnám","Skrifaðu molltónstiga"],w_mWInt:["Miðnám","Skrifaðu tónbil (öll)"],w_mWTriad:["Miðnám","Skrifaðu þríhljóm"],
+ fSeventh:["Framhaldsnám","Sjöundarhljómar"],fSevInv:["Framhaldsnám","Hljómhvörf sjöundarhljóma"],w_fWSeventh:["Framhaldsnám","Skrifaðu sjöundarhljóm"],
+ rSymRead3:["Rytmískt nám","Hljómtákn: þríhljómar"],rSymRead7:["Rytmískt nám","Hljómtákn: sjöundarhljómar"],rSymNotes:["Rytmískt nám","Nótur í hljómtákni"]};
+const kpName=k=>DMETA[k]?DMETA[k][1]:PRINT_X[k]?PRINT_X[k][1]:(GENS[k]&&GENS[k].title)||k;
+function keyPicker(id,keys,checked){const by={},ord=[];keys.slice().sort((a,b)=>(DMETA[a]?DMETA[a][0]:99)-(DMETA[b]?DMETA[b][0]:99)).forEach(k=>{const L=DMETA[k]?`Lota ${DMETA[k][0]} · ${LOTUR[DMETA[k][0]-1].s}`:PRINT_X[k]?PRINT_X[k][0]:"Annað";if(!by[L]){by[L]=[];ord.push(L);}by[L].push(k);});
+  return `<div class="kp" id="${id}">${ord.map(L=>`<fieldset><legend>${L}</legend>${by[L].map(k=>`<label class="chk" for="${id}_${k}"><input type="checkbox" id="${id}_${k}" value="${k}" ${checked.includes(k)?"checked":""}> ${kpName(k)}</label>`).join("")}</fieldset>`).join("")}</div>`;}
 const picked=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>i.value);
 function copyBtn(btn,text,msgEl,ok="Afritað!"){const done=()=>{msgEl.textContent=ok;setTimeout(()=>msgEl.textContent="",2500);};try{navigator.clipboard.writeText(text).then(done,()=>{fallbackCopy(text);done();});}catch(e){fallbackCopy(text);done();}}
 function baseURL(){return location.href.split("#")[0].split("?")[0];}
 
+/* ============ PRENTEFNI FYRIR KENNARA: upprit og taktspjöld ============ */
+function withSeed(seed,fn){const o=Math.random;Math.random=bgRand(seed);try{return fn();}finally{Math.random=o;}}
+function printArea(node){document.querySelectorAll(".print-target").forEach(x=>x.classList.remove("print-target"));node.classList.add("print-target");document.body.classList.add("print-area");
+  setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>{document.body.classList.remove("print-area");node.classList.remove("print-target");},400);},60);}
+/* auður einlínustrengur fyrir hrynupprit */
+function rhLineSVG(bars,ts){const W=640,x0=54,bw=(W-x0-10)/bars,y=34;let P=`<line x1="10" x2="${W-6}" y1="${y}" y2="${y}" stroke="#111" stroke-width="1.3"/>`;
+  P+=`<text x="34" y="${y-3}" text-anchor="middle" font-size="19" font-weight="800" fill="#111" style="font-family:var(--f-display)">${ts[0]}</text><text x="34" y="${y+17}" text-anchor="middle" font-size="19" font-weight="800" fill="#111" style="font-family:var(--f-display)">${ts[1]}</text>`;
+  for(let i=1;i<=bars;i++){const x=x0+i*bw-(i===bars?4:0);P+=`<line x1="${x}" x2="${x}" y1="${y-16}" y2="${y+16}" stroke="#111" stroke-width="${i===bars?1.2:1.3}"/>`;if(i===bars)P+=`<rect x="${x+2.5}" y="${y-16}" width="3.5" height="32" fill="#111"/>`;}
+  return `<svg viewBox="0 0 ${W} 64" class="up-rh" role="img" aria-label="Auður hrynstrengur">${P}</svg>`;}
+const UPR={type:store.get("uprT")||"mel",n:store.get("uprN")||6,lv:store.get("uprLv")||"g",bars:store.get("uprB")||2,bpm:store.get("uprBpm")||80,seed:store.get("uprSeed")||(1+Math.floor(Math.random()*9e5))};
+function uprItems(){return withSeed(UPR.seed,()=>{NR.mode=2;const out=[];for(let i=0;i<UPR.n;i++){const kind=UPR.type==="both"?(i%2?"rh":"mel"):UPR.type;
+  if(kind==="mel")out.push({kind,t:GENS.wMel.gen()});else out.push({kind,bars:Array.from({length:UPR.bars},()=>tbBar(Math.random,UPR.lv))});}return out;});}
+function uprSave(){store.set("uprT",UPR.type);store.set("uprN",UPR.n);store.set("uprLv",UPR.lv);store.set("uprB",UPR.bars);store.set("uprBpm",UPR.bpm);store.set("uprSeed",UPR.seed);}
+function uprStudentQ(it){if(it.kind==="mel"){const t=it.t,st={notes:Array.from({length:t.opts.slots},()=>[]),ks:t.opts.ks?{t:t.opts.ks.t,n:t.opts.ks.n}:{t:"",n:0}};
+    (t.opts.given||[]).forEach(gv=>{st.notes[gv.slot]=gv.notes.map(x=>({d:x.d,acc:null,given:true}));});const wrap=document.createElement("div");writer(wrap,{...t.opts,ksPick:false,state:st,readonly:true});
+    return `<p class="up-k">Laglína · fyrsta nótan og hrynurinn eru gefin</p>${wrap.querySelector(".wr-box").innerHTML}`;}
+  return `<p class="up-k">Hrynur · ${it.bars.length} ${it.bars.length===1?"taktur":"taktar"} í 4/4</p>${rhLineSVG(it.bars.length,[4,4])}`;}
+function uprSol(it){return it.kind==="mel"?it.t.solution():rhythmSVG(it.bars,{syll:false});}
+function uprRender(b){let items=uprItems();
+  b.innerHTML=`<p class="lead2">Búðu til blað fyrir upprit eftir heyrn. Nemendur fá auða strengi; þú spilar dæmin hér af síðunni og færð lausnirnar á sér blaði. Sömu dæmin koma aftur ef þú opnar síðuna síðar, þar til þú býrð til ný.</p>
+   <div class="ex" style="--c:var(--accent)">
+    <div class="cp-f"><span>Tegund dæma</span><div class="seg" id="upT">${[["mel","Laglínur"],["rh","Hryndæmi"],["both","Bæði"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${UPR.type===v}">${t}</button>`).join("")}</div></div>
+    <div class="cp-f"><span>Fjöldi dæma</span><div class="seg" id="upN">${[4,6,8,10].map(n=>`<button data-v="${n}" aria-pressed="${UPR.n===n}">${n}</button>`).join("")}</div></div>
+    <div class="cp-f up-rhopt"${UPR.type==="mel"?" hidden":""}><span>Hryngildi í hryndæmum</span><div class="seg" id="upLv">${Object.entries(TB_LV).map(([k,x])=>`<button data-v="${k}" aria-pressed="${UPR.lv===k}" title="${x.d}">${x.n}</button>`).join("")}</div></div>
+    <div class="cp-f up-rhopt"${UPR.type==="mel"?" hidden":""}><span>Lengd hryndæma</span><div class="seg" id="upB">${[1,2,4].map(n=>`<button data-v="${n}" aria-pressed="${UPR.bars===n}">${n} ${n===1?"taktur":"taktar"}</button>`).join("")}</div></div>
+    <div class="row"><button class="primary" id="upNew">Ný dæmi</button><button id="upPS">${FI.pencil} Prenta nemendablað</button><button id="upPK">Prenta lausnir</button></div></div>
+   <section class="stack"><div class="row" style="justify-content:space-between;align-items:center"><h2>Spila dæmin</h2><label class="spd up-bpm"${UPR.type==="mel"?" hidden":""}><span class="spd-l">Hraði hryndæma</span><input type="range" id="upBpm" min="50" max="120" value="${UPR.bpm}"><span class="spd-v">${UPR.bpm}</span></label></div>
+    <div class="up-list">${items.map((it,i)=>`<div class="up-i"><span class="num">${i+1}</span><span class="pc-t"><b>${it.kind==="mel"?"Laglína":"Hryndæmi"}</b><small>${it.kind==="mel"?"C-dúr hljómur fyrst, svo laglínan":"Fjögur slög talin inn"}</small></span><button class="primary small" data-upp="${i}">▶ Spila</button><button class="small" data-ups="${i}">Sýna lausn</button><div class="up-sol" hidden></div></div>`).join("")}</div></section>
+   <div class="up-print" id="upSheet"><div class="ws-sheet"><div class="ws-page"><div class="ws-head"><h2>Upprit eftir heyrn</h2><div class="ws-name"><span>Nafn: ____________________________</span><span>Dags.: ______________</span></div></div>
+     <div class="up-qs">${items.map((it,i)=>`<div class="ws-q up-q"><div class="ws-n">${i+1}.</div><div>${uprStudentQ(it)}</div></div>`).join("")}</div></div></div></div>
+   <div class="up-print" id="upKey"><div class="ws-sheet"><div class="ws-page"><div class="ws-head"><h2>Lausnir · upprit eftir heyrn</h2><p class="muted">Dæmasett ${UPR.seed}</p></div>
+     <div class="up-qs">${items.map((it,i)=>`<div class="ws-q up-q"><div class="ws-n">${i+1}.</div><div class="staffbox">${uprSol(it)}</div></div>`).join("")}</div></div></div></div>`;
+  const re=()=>{uprSave();uprRender(b);};
+  const seg=(id,f)=>b.querySelectorAll(`#${id} button`).forEach(x=>x.onclick=()=>{f(x.dataset.v);re();});
+  seg("upT",v=>UPR.type=v);seg("upN",v=>UPR.n=+v);seg("upLv",v=>UPR.lv=v);seg("upB",v=>UPR.bars=+v);
+  b.querySelector("#upNew").onclick=()=>{UPR.seed=1+Math.floor(Math.random()*9e5);re();};
+  const rg=b.querySelector("#upBpm");rg.oninput=()=>{UPR.bpm=+rg.value;rg.nextElementSibling.textContent=UPR.bpm;uprSave();};
+  b.querySelectorAll("[data-upp]").forEach(x=>x.onclick=()=>{const it=items[+x.dataset.upp];if(it.kind==="mel")it.t.play();else playRhythm(it.bars,4,UPR.bpm,true);});
+  b.querySelectorAll("[data-ups]").forEach(x=>x.onclick=()=>{const it=items[+x.dataset.ups],box=x.parentNode.querySelector(".up-sol");if(box.hidden){box.innerHTML=`<div class="staffbox">${uprSol(it)}</div>`;box.hidden=false;x.textContent="Fela lausn";}else{box.hidden=true;x.textContent="Sýna lausn";}});
+  b.querySelector("#upPS").onclick=()=>printArea(b.querySelector("#upSheet"));
+  b.querySelector("#upPK").onclick=()=>printArea(b.querySelector("#upKey"));}
+/* ---- taktspjöld til að klippa út ---- */
+const TSP={lv:store.get("tspLv")||"g",ts:store.get("tspTs")||4,n:store.get("tspN")||24,syl:store.get("tspSyl")||"no",seed:store.get("tspSeed")||(1+Math.floor(Math.random()*9e5))};
+const tspSVG=(b,syl,beats)=>rhythmSVG([b],{syll:syl}).replace(/ width="[\d.]+"/,"").replace(/viewBox="0 0 ([\d.]+) 82"/,(m,w)=>{const W=Math.max(+w,52*beats+30);return `viewBox="${(+w-W)/2+1} 8 ${W} ${syl?70:48}"`;});
+function tspCards(){const R=bgRand(TSP.seed*3+TSP.ts),seen=new Set(),out=[];let g=0;
+  while(out.length<TSP.n&&g++<4000){const b=tbBar(R,TSP.lv,TSP.ts),k=b.join(" ");if(b.every(t=>RT[t].rest)||b.filter(t=>RT[t].rest).length>2)continue;if(seen.has(k)&&g<1500)continue;seen.add(k);out.push(b);}
+  return out;}
+function tspRender(b){const cards=tspCards(),syl=TSP.syl==="yes";
+  b.innerHTML=`<p class="lead2">Taktspjöld til að prenta og klippa út: einn taktur á hverju spjaldi. Nemendur geta klappað þau, raðað saman í hrynhendingar, spilað minnisleik eða búið til eigin lög.</p>
+   <div class="ex" style="--c:var(--accent)">
+    <div class="cp-f"><span>Takttegund</span><div class="seg" id="tsTs">${[2,3,4].map(n=>`<button data-v="${n}" aria-pressed="${TSP.ts===n}">${n}/4</button>`).join("")}</div></div>
+    <div class="cp-f"><span>Hryngildi</span><div class="seg" id="tsLv">${Object.entries(TB_LV).map(([k,x])=>`<button data-v="${k}" aria-pressed="${TSP.lv===k}" title="${x.d}">${x.n}</button>`).join("")}</div></div>
+    <div class="cp-f"><span>Fjöldi spjalda</span><div class="seg" id="tsN">${[12,24,36,48].map(n=>`<button data-v="${n}" aria-pressed="${TSP.n===n}">${n} (${n/12} ${n===12?"síða":"síður"})</button>`).join("")}</div></div>
+    <div class="cp-f"><span>Á spjöldunum</span><div class="seg" id="tsSyl">${[["no","Bara nótur"],["yes","Nótur + taktorð"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${TSP.syl===v}">${t}</button>`).join("")}</div></div>
+    <div class="row"><button class="primary" id="tsNew">Ný spjöld</button><button id="tsPrint">${FI.pencil} Prenta spjöldin</button></div>
+    <p class="muted" style="font-size:.88rem">Tólf spjöld fara á hverja A4-síðu, með brotalínum til að klippa eftir. Ef hryngildin bjóða ekki upp á nógu marga ólíka takta endurtaka sum spjöld sig.</p></div>
+   <div class="tsp-sheet" id="tspSheet">${Array.from({length:Math.ceil(cards.length/12)},(_,p)=>`<div class="tsp-page">${cards.slice(p*12,p*12+12).map((c,i)=>`<div class="tsp-card" style="--cc:${BG_PAL[(p*12+i)%BG_PAL.length]}"><span class="tsp-ts">${TSP.ts}/4</span><span class="tsp-no">${p*12+i+1}</span>${tspSVG(c,syl,TSP.ts)}</div>`).join("")}</div>`).join("")}</div>`;
+  const re=()=>{store.set("tspLv",TSP.lv);store.set("tspTs",TSP.ts);store.set("tspN",TSP.n);store.set("tspSyl",TSP.syl);store.set("tspSeed",TSP.seed);tspRender(b);};
+  const seg=(id,f)=>b.querySelectorAll(`#${id} button`).forEach(x=>x.onclick=()=>{f(x.dataset.v);re();});
+  seg("tsTs",v=>TSP.ts=+v);seg("tsLv",v=>TSP.lv=v);seg("tsN",v=>TSP.n=+v);seg("tsSyl",v=>TSP.syl=v);
+  b.querySelector("#tsNew").onclick=()=>{TSP.seed=1+Math.floor(Math.random()*9e5);re();};
+  b.querySelector("#tsPrint").onclick=()=>printArea(b.querySelector("#tspSheet"));}
+
 function teachRender(tab){
   const h=document.getElementById("teach");tab=tab||"tenglar";
-  h.innerHTML=`<div class="vm-tabs" role="tablist">${[["tenglar","Æfingatenglar"],["vinnublod","Vinnublöð"],["framvinda","Framvinda nemenda"]].map(([k,t])=>`<a role="tab" href="#kennari" data-tab="${k}" aria-selected="${k===tab}">${t}</a>`).join("")}</div><div id="teachBody" class="stack-lg"></div>`;
+  h.innerHTML=`<div class="vm-tabs" role="tablist">${[["tenglar","Æfingatenglar"],["vinnublod","Vinnublöð"],["upprit","Uppritunarblöð"],["taktspjold","Taktspjöld"],["framvinda","Framvinda nemenda"]].map(([k,t])=>`<a role="tab" href="#kennari" data-tab="${k}" aria-selected="${k===tab}">${t}</a>`).join("")}</div><div id="teachBody" class="stack-lg"></div>`;
   h.querySelectorAll("[data-tab]").forEach(a=>a.onclick=e=>{e.preventDefault();teachRender(a.dataset.tab);});
   const b=h.querySelector("#teachBody");
   if(tab==="tenglar"){
@@ -3564,19 +3652,23 @@ function teachRender(tab){
       b.querySelector("#tlCopy").onclick=()=>copyBtn(null,url,b.querySelector("#tlCm"),"Tengillinn var afritaður.");};
   }
   if(tab==="vinnublod"){
-    const pk=PRINTABLE.filter(k=>GENS[k]);
+    const pk=PRINTABLE.concat(Object.keys(PRINT_X)).filter(k=>GENS[k]);
     b.innerHTML=`<p class="lead2">Búðu til vinnublað til að prenta. Nýjar spurningar í hvert sinn. Svörin koma á sér síðu aftast.</p>
      <div class="ex" style="--c:var(--accent)"><label class="cp-f">Fyrirsögn<input type="text" id="wsT" value="Tónfræði: vinnublað"></label>
      <div class="cp-f"><span>Fjöldi af hverri gerð</span><div class="seg" id="wsN">${[2,4,6,8].map(n=>`<button data-v="${n}" aria-pressed="${n===4}">${n}</button>`).join("")}</div></div>
      ${keyPicker("wsK",pk,["exNoteRead","wScale","wInt","exTerms"])}
+     <div class="cp-f"><span>Ólíkar útgáfur</span><div class="seg" id="wsV">${[1,2,4,8].map(n=>`<button data-v="${n}" aria-pressed="${n===1}">${n===1?"Ein":n}</button>`).join("")}</div><small class="muted">Hver útgáfa fær sínar spurningar, svo sessunautar fá ólík blöð. Svörin raðast eftir útgáfum aftast.</small></div>
      <label class="chk" for="wsKey"><input type="checkbox" id="wsKey" checked> Láta svör fylgja</label>
      <div class="row"><button class="primary" id="wsGo">Búa til vinnublað</button><button id="wsPrint" disabled>Prenta</button><span class="saved" id="wsMsg"></span></div></div>
      <div id="wsSheet" class="ws-sheet" hidden></div>`;
+    let nv=1;b.querySelectorAll("#wsV button").forEach(x=>x.onclick=()=>{nv=+x.dataset.v;b.querySelectorAll("#wsV button").forEach(y=>y.setAttribute("aria-pressed",y===x?"true":"false"));});
     let n=4;b.querySelectorAll("#wsN button").forEach(x=>x.onclick=()=>{n=+x.dataset.v;b.querySelectorAll("#wsN button").forEach(y=>y.setAttribute("aria-pressed",y===x?"true":"false"));});
     b.querySelector("#wsGo").onclick=()=>{const k=picked("wsK");if(!k.length){b.querySelector("#wsMsg").textContent="Veldu að minnsta kosti eina gerð.";return;}
-      const sh=b.querySelector("#wsSheet");sh.innerHTML=buildSheet(b.querySelector("#wsT").value,k,n,b.querySelector("#wsKey").checked);sh.hidden=false;b.querySelector("#wsPrint").disabled=false;sh.scrollIntoView({block:"start"});};
+      const sh=b.querySelector("#wsSheet");sh.innerHTML=buildSheets(b.querySelector("#wsT").value,k,n,b.querySelector("#wsKey").checked,nv);sh.hidden=false;b.querySelector("#wsPrint").disabled=false;sh.scrollIntoView({block:"start"});};
     b.querySelector("#wsPrint").onclick=()=>{document.body.classList.add("print-ws");setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove("print-ws"),400);},50);b.querySelector("#wsMsg").textContent="Ef prentglugginn opnast ekki, opnaðu síðuna á GitHub.";};
   }
+  if(tab==="upprit")uprRender(b);
+  if(tab==="taktspjold")tspRender(b);
   if(tab==="framvinda"){
     const T=store.get("teachCodes")||[];
     b.innerHTML=`<p class="lead2">Nemendur senda þér kóða: framvindukóða af síðunni Grunnprófið eða niðurstöðukóða úr æfingatengli. Límdu kóðana hér, einn eða fleiri í einu.</p>
@@ -3597,6 +3689,9 @@ function teachRender(tab){
 }
 const fmtDate=t=>{const d=new Date(t);return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;};
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function buildSheets(title,keys,n,withKey,V){if(V<=1)return buildSheet(title,keys,n,withKey);const P=[],K=[];
+  for(let v=1;v<=V;v++){const h=buildSheet(`${title} · útgáfa ${v}`,keys,n,true),i=h.indexOf('<div class="ws-page ws-keyp">');P.push(h.slice(0,i));K.push(h.slice(i));}
+  return P.join("")+(withKey?K.join(""):"");}
 function buildSheet(title,keys,n,withKey){
   NR.mode=2;KQ.basic=true;const ans=[];let qn=0,secs="";
   keys.forEach((k,si)=>{const G=GENS[k];let items="";
@@ -3606,8 +3701,8 @@ function buildSheet(title,keys,n,withKey){
         items+=`<div class="ws-q ws-w"><div class="ws-n">${lab}</div><div><p>${t.prompt.replace(/ Veldu föstu formerkin og skrifaðu svo nóturnar\./,"")}</p>${wrap.querySelector(".wr-box").innerHTML}</div></div>`;
         ans.push(`<div class="ws-a"><b>${lab}</b><div class="staffbox">${t.solution()}</div></div>`);}
       else{const q=G.gen();const right=q.options.find(o=>o.v===q.answer);
-        items+=`<div class="ws-q"><div class="ws-n">${lab}</div><div>${q.q?`<p>${q.q}</p>`:""}${q.html?`<div class="staffbox">${q.html}</div>`:""}${q.options.length>5||q.optClass?`<p class="ws-line">Svar: ______________</p>`:`<p class="ws-opts">${q.options.map(o=>`<span>☐ ${o.label}</span>`).join("")}</p>`}</div></div>`;
-        ans.push(`<div class="ws-a"><b>${lab}</b> ${right?right.label:""}</div>`);}}
+        items+=`<div class="ws-q"><div class="ws-n">${lab}</div><div>${`<p>${q.q||G.title}</p>`}${q.html?`<div class="staffbox">${q.html}</div>`:""}${q.options.length>5||q.optClass?`<p class="ws-line">Svar: ______________</p>`:`<p class="ws-opts">${q.options.map(o=>`<span>☐ ${o.html||o.label}</span>`).join("")}</p>`}</div></div>`;
+        ans.push(`<div class="ws-a"><b>${lab}</b> ${right?(right.html||right.label):""}</div>`);}}
     secs+=`<section class="ws-sec"><h3>${si+1}. ${G.title}</h3><div class="ws-grid${G.write?" one":""}">${items}</div></section>`;});
   return `<div class="ws-page"><div class="ws-head"><h2>${esc2(title)}</h2><div class="ws-name"><span>Nafn: ____________________________</span><span>Dags.: ______________</span></div></div>${secs}</div>${withKey?`<div class="ws-page ws-keyp"><div class="ws-head"><h2>Svör · ${esc2(title)}</h2></div><div class="ws-keys">${ans.join("")}</div></div>`:""}`;
 }
@@ -4061,8 +4156,8 @@ const TB_LV={
  s:{n:"Sextándupartar",d:"Bætir við tí-ri-tí-ri",tk:[["q",4],["ee",4],["qr",2],["h",2],["ssss",4],["q.e",2],["eqe",2]]}};
 const TB={lv:store.get("tbLv")||"g",size:store.get("tbSize")||4,n:store.get("tbN")||6,syl:store.get("tbSyl")||"no",seed:store.get("tbSeed")||(1+Math.floor(Math.random()*9e5)),calls:[],cur:null,reveal:false,bpm:store.get("tbBpm")||84};
 const tbBeats=tk=>RT[tk].b.reduce((a,b)=>a+b,0);
-function tbBar(R,lv){const L=TB_LV[lv].tk,out=[];let r=4,g=0;
-  while(r>0&&g++<40){const c=L.filter(([tk])=>tbBeats(tk)<=r&&!(tk==="w"&&r!==4)&&!(tk==="h."&&r<3)),tot=c.reduce((a,x)=>a+x[1],0);let p=R()*tot,tk=c[0][0];for(const [k,w] of c){if((p-=w)<0){tk=k;break;}}out.push(tk);r-=tbBeats(tk);}
+function tbBar(R,lv,beats=4){const L=TB_LV[lv].tk,out=[];let r=beats,g=0;
+  while(r>0&&g++<40){const c=L.filter(([tk])=>tbBeats(tk)<=r&&!(tk==="w"&&(r!==4||beats!==4))&&!(tk==="h."&&r<3)),tot=c.reduce((a,x)=>a+x[1],0);let p=R()*tot,tk=c[0][0];for(const [k,w] of c){if((p-=w)<0){tk=k;break;}}out.push(tk);r-=tbBeats(tk);}
   return out;}
 /* sameiginlegur hrynbanki leiksins: kallarinn og öll spjöldin draga úr honum */
 function tbPool(){const R=bgRand(TB.seed*7+TB.lv.charCodeAt(0)),seen=new Set(),P=[];let g=0;
