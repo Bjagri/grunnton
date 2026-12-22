@@ -382,6 +382,39 @@ nav.links::-webkit-scrollbar{display:none}
 .q .big{font-size:1.3em;font-family:var(--f-display)}
 .solbox:empty{display:none}
 @media (max-width:560px){.wr-tl{display:none}.wr-tools button{min-width:44px}}
+/* æfingaplan */
+.pl-hero{gap:16px}
+.pl-today{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pl-ring{width:84px;height:84px;flex:none}
+.pl-ttl{font-family:var(--f-display);font-size:1.15rem}
+.pl-todo{display:flex;flex-wrap:wrap;gap:6px}
+.pl-t{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.pl-t.ok{background:color-mix(in srgb,var(--good) 30%,var(--surface));border-color:var(--good)}.pl-t.half{background:color-mix(in srgb,var(--open) 35%,var(--surface));border-color:var(--open)}.pl-t.no{background:color-mix(in srgb,var(--bad) 22%,var(--surface));border-color:var(--bad)}
+.pl-t.ok::before{content:"✓ "}.pl-t.no::before{content:"✗ "}.pl-t.half::before{content:"½ "}
+.pl-edit{background:var(--surface);border-radius:20px;box-shadow:0 2px 0 var(--line);padding:0}
+.pl-edit>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px}
+.pl-edit>summary::-webkit-details-marker{display:none}
+.pl-edit>summary span:first-child{display:flex;flex-direction:column}.pl-edit>summary small{color:var(--muted);font-size:.86rem}
+.pl-sum-go{font-weight:700;font-size:.88rem;color:var(--accent)}.pl-edit[open] .pl-sum-go{opacity:.5}
+.pl-edit>.stack{padding:0 20px 20px}
+.pl-pre{display:flex;flex-wrap:wrap;gap:8px}.pl-pre button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 14px}.pl-pre small{color:var(--muted);font-size:.78rem;font-weight:500}
+.pl-opts{gap:18px;align-items:flex-start}
+.pl-grp h3{font-size:1rem;margin:6px 0 8px;display:flex;align-items:center;gap:8px}.pl-grp h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pl-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pl-chip{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);box-shadow:none;font-weight:500;min-height:0}
+.pl-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 14%,var(--surface));border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.pl-ck{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.8rem;font-weight:800;border:1.5px solid var(--line);color:var(--muted)}
+.pl-chip[aria-pressed="true"] .pl-ck{background:var(--c);border-color:var(--c);color:#fff}
+.pl-ct{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.pl-ct b{font-size:.92rem}.pl-ct small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.pl-ct em{font-style:normal;font-size:.68rem;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--accent);color:#fff;vertical-align:2px}
+.pl-lv{flex:none;font-size:.72rem;color:var(--muted);white-space:nowrap;margin-top:2px}
+.pl-res{display:flex;flex-direction:column;gap:8px}
+.pl-ri{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 var(--line);border-left:5px solid var(--c)}
+.pl-ri .pc-t{flex:1}.pl-dots{display:flex;gap:4px;flex:none}
+.pl-dots i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:#fff}
+.pl-dots i.ok{background:var(--good)}.pl-dots i.half{background:var(--open);color:var(--ink)}.pl-dots i.no{background:var(--bad)}
+.pl-degs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.pl-degs .opt{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 4px;min-width:0}.pl-degs .opt b{font-size:1.25rem}.pl-sf{font-size:.75rem;color:var(--muted);font-weight:600}
+.pl-prog{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.pl-prog .opt{font-size:1.05rem;letter-spacing:.02em}
 /* æfing dagsins */
 .daily-card{margin-top:-6px}
 .dc-flame{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:var(--surface);position:relative;z-index:1;box-shadow:0 3px 0 var(--line)}
@@ -1191,9 +1224,9 @@ button.opt[aria-pressed="true"],.opts-rhythm button[aria-pressed="true"]{backgro
 <section class="view stack-lg" data-view="dagsins" hidden>
   <div class="vm-head">
     <div class="vm-tabs" role="tablist"><a role="tab" href="#dagsins" aria-selected="true">Æfing dagsins</a><a role="tab" href="#kapphlaup" aria-selected="false">Kapphlaup</a></div>
-    <p class="eyebrow">Fimm mínútur á dag</p>
+    <p class="eyebrow">Nokkrar mínútur á dag</p>
     <h1>Æfing dagsins</h1>
-    <p class="lead2">Stutt blönduð æfing úr öllu efninu. Tónheyrn þjálfast best með því að æfa svolítið á hverjum degi.</p>
+    <p class="lead2">Settu saman þitt eigið æfingaplan, 5–10 spurningar á dag. Tónheyrn þjálfast best með því að æfa svolítið á hverjum degi.</p>
   </div>
   <div id="daily" class="stack-lg"></div>
 </section>
@@ -2530,9 +2563,9 @@ function pickDaily(){
 function weakest(n=4){const S=store.get("stats")||{};return Object.keys(DMETA).map(k=>({k,a:statAcc(S[k]),c:S[k]?S[k].h.length:0})).filter(x=>x.c>=2).sort((a,b)=>a.a-b.a).slice(0,n);}
 function weekDots(){const D=dailyDays(),L=["Su","Má","Þr","Mi","Fi","Fö","La"];let s="";for(let i=6;i>=0;i--){const t=Date.now()-i*864e5,x=new Date(t);const on=D.has(dayKey(t));s+=`<span class="wd${on?" on":""}${i===0?" today":""}" title="${dayKey(t)}"><i>${on?"✓":""}</i>${L[x.getDay()]}</span>`;}return s;}
 function renderDailyCard(){const c=document.getElementById("dailyCard");if(!c)return;c.hidden=store.get("dailyHome")!==true;if(c.hidden)return;const st=streak(),done=dailyDays().has(dayKey());
-  c.innerHTML=`<span class="dc-flame${st?"":" off"}" aria-hidden="true">${st?FI.flame:"✦"}</span><span class="nc-t"><small>Æfing dagsins · 5 mínútur</small><b>${done?"Þú ert búin(n) í dag. Vel gert!":st?`${st} ${st===1?"dagur":"dagar"} í röð. Haltu áfram!`:"Byrjaðu daginn á stuttri æfingu"}</b><span class="dc-week">${weekDots()}</span></span><span class="nc-go" aria-hidden="true">→</span>`;}
+  c.innerHTML=`<span class="dc-flame${st?"":" off"}" aria-hidden="true">${st?FI.flame:"✦"}</span><span class="nc-t"><small>${(()=>{const r=typeof planRun==="function"?planRun():null;return r?`Æfingaplan · ${Math.min(r.i,r.items.length)}/${r.items.length} í dag`:"Æfing dagsins · nokkrar mínútur";})()}</small><b>${done?"Þú ert búin(n) í dag. Vel gert!":st?`${st} ${st===1?"dagur":"dagar"} í röð. Haltu áfram!`:"Byrjaðu daginn á stuttri æfingu"}</b><span class="dc-week">${weekDots()}</span></span><span class="nc-go" aria-hidden="true">→</span>`;}
 function dailyHome(){
-  const h=document.getElementById("daily");const st=streak(),done=dailyDays().has(dayKey());const W=weakest();const S=store.get("stats")||{};
+  const h=document.getElementById("daily");if(typeof planHome==="function"){planHome(h);return;}const st=streak(),done=dailyDays().has(dayKey());const W=weakest();const S=store.get("stats")||{};
   const tried=Object.keys(DMETA).filter(k=>S[k]).length;
   h.innerHTML=`<div class="daily-hero"><div class="dh-streak"><span class="dh-flame${st?"":" off"}" aria-hidden="true">${st?FI.flame:"✦"}</span><div><b>${st}</b><span>${st===1?"dagur":"dagar"} í röð</span></div></div>
      <div class="dh-week">${weekDots()}</div>
@@ -2543,15 +2576,15 @@ function dailyHome(){
   h.querySelector("#dGo").onclick=dailyStart;
 }
 const DR={items:[],i:0,res:[]};
-function dailyStart(){DR.host="daily";DR.onEnd=null;NR.mode=2;KQ.basic=true;DR.items=pickDaily();DR.i=0;DR.res=[];dailyQ();}
+function dailyStart(){DR.host="daily";DR.onEnd=null;DR.plan=false;NR.mode=2;KQ.basic=true;DR.items=pickDaily();DR.i=0;DR.res=[];dailyQ();}
 function dailyQ(){
-  stopAll();const h=document.getElementById(DR.host||"daily"),key=DR.items[DR.i],G=GENS[key],L=LOTUR[DMETA[key][0]-1];
-  h.innerHTML=`<div class="ex-top"><div class="ex-sec"><span class="ex-kind" style="background:var(${phaseOf(L.n).c})">Lota ${L.n}</span><span class="muted">${DMETA[key][1]}</span></div><span class="score">${DR.i+1} / ${DR.items.length}</span></div>
+  stopAll();const h=document.getElementById(DR.host||"daily"),key=DR.items[DR.i],G=GENS[key],M=dMeta(key);
+  h.innerHTML=`<div class="ex-top"><div class="ex-sec"><span class="ex-kind" style="background:var(${M.c})">${M.tag}</span><span class="muted">${M.n}</span></div><span class="score">${DR.i+1} / ${DR.items.length}</span></div>
    <div class="ex-bar" aria-hidden="true">${DR.items.map((_,j)=>`<i class="${j<DR.i?"d":""}${j===DR.i?" c":""}" style="--c:var(${DR.res[j]==null?"--accent":DR.res[j]>=.999?"--hat":"--perc"})"></i>`).join("")}</div>
-   <div class="ex exq" style="--c:var(${phaseOf(L.n).c})"><div class="ex-head"><div><h3>${G.title}</h3></div></div><div class="dbody" style="display:flex;flex-direction:column;gap:12px"></div><div class="fb" aria-live="polite"></div><div class="row dbtns"></div><div class="solbox"></div></div>`;
+   <div class="ex exq" style="--c:var(${M.c})"><div class="ex-head"><div><h3>${G.title}</h3></div></div><div class="dbody" style="display:flex;flex-direction:column;gap:12px"></div><div class="fb" aria-live="polite"></div><div class="row dbtns"></div><div class="solbox"></div></div>`;
   const body=h.querySelector(".dbody"),fb=h.querySelector(".fb"),btns=h.querySelector(".dbtns");
   const nextB=el("button",{class:"primary"},DR.i===DR.items.length-1?"Ljúka":"Næsta →");nextB.hidden=true;
-  const finish=v=>{DR.res[DR.i]=v;recordStat(key,v);nextB.hidden=false;nextB.focus({preventScroll:true});};
+  const finish=v=>{DR.res[DR.i]=v;recordStat(key,v);if(DR.plan)planProg();nextB.hidden=false;nextB.focus({preventScroll:true});};
   nextB.onclick=()=>{if(DR.i===DR.items.length-1)(DR.onEnd||dailyEnd)();else{DR.i++;dailyQ();}};
   if(G.write){const task=G.gen();body.appendChild(el("div",{class:"q"},task.prompt));
     if(task.play){const r=el("div",{class:"row"});const b=el("button",{class:"primary"},"▶ Hlusta");b.onclick=task.play;r.appendChild(b);r.appendChild(speedCtl());body.appendChild(r);}
@@ -2586,6 +2619,150 @@ function dailyEnd(){
 function celebrateDaily(st){const old=document.querySelector(".celebrate");if(old)old.remove();const c=el("div",{class:"celebrate",role:"status"});
   c.innerHTML=`<span class="cel-num" style="background:var(--surface)">${FI.flame}</span><div><b>${st} ${st===1?"dagur":"dagar"} í röð!</b><p>Æfing dagsins er búin.</p></div>`;
   document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("show")));setTimeout(()=>{c.classList.remove("show");setTimeout(()=>c.remove(),600);},4500);}
+
+/* ============ ÆFINGAPLAN (daglegt plan sem nemandinn setur saman) ============ */
+const PLAN_G={ear:["Tónheyrn","--hat"],rh:["Hrynur","--kick"],harm:["Hljómar","--open"],read:["Lestur og ritun","--snare"]};
+const PLAN_CAT=[
+ {k:"exIntHear",n:"Tónbil eftir heyrn",d:"Tvíund til áttund, brotin upp",g:"ear",lv:"Grunnur"},
+ {k:"mIntEar",n:"Öll tónbil eftir heyrn",d:"Öll tónbil innan áttundar",g:"ear",lv:"Miðnám"},
+ {k:"fIntEar2",n:"Samsett tónbil",d:"Tónbil innan tveggja áttunda",g:"ear",lv:"Framhald"},
+ {k:"pRel1",n:"Tónar í tóntegund",d:"Heyrðu tóntegundina og finndu sæti tónsins (1–7)",g:"ear",lv:"Grunnur",nw:1},
+ {k:"pRel2",n:"Tónar í tóntegund, krómatískt",d:"Líka ♭3, ♯4, ♭7 og aðrir tónar utan tónstigans",g:"ear",lv:"Miðnám",nw:1},
+ {k:"wMel",n:"Laglína skrifuð eftir heyrn",d:"Stutt laglína í C-dúr",g:"ear",lv:"Grunnur"},
+ {k:"wSongDict",n:"Hending úr lagi eftir heyrn",d:"Skrifaðu hendingu úr þekktu lagi",g:"ear",lv:"Grunnur"},
+ {k:"pProg1",n:"Hljómagangar: I, IV, V og VI",d:"Fjórir hljómar, svarað með rómverskum tölum",g:"ear",lv:"Grunnur",nw:1},
+ {k:"pProg2",n:"Hljómagangar: allir heimahljómar",d:"I til VI í dúr, svarað með rómverskum tölum",g:"ear",lv:"Miðnám",nw:1},
+ {k:"mCad",n:"Niðurlög eftir heyrn",d:"Aðalendi, hálfendi, kirkjuendi og gabbendi",g:"ear",lv:"Miðnám"},
+ {k:"exChordHear",n:"Dúr eða moll",d:"Þríhljómur brotinn og í samhljómi",g:"harm",lv:"Grunnur"},
+ {k:"mTriadEar",n:"Þríhljómar eftir heyrn",d:"Dúr, moll, minnkaður og stækkaður",g:"harm",lv:"Miðnám"},
+ {k:"fSeventhEar",n:"Sjöundarhljómar eftir heyrn",d:"Fimm algengustu sjöundarhljómarnir",g:"harm",lv:"Framhald"},
+ {k:"rIIVIEar",n:"II–V–I í dúr eða moll",d:"Hlustaðu eftir lit hljómanna",g:"harm",lv:"Rytmískt"},
+ {k:"exScaleHear",n:"Tónstigar eftir heyrn",d:"Dúr eða moll",g:"harm",lv:"Grunnur"},
+ {k:"mScaleEar",n:"Fleiri tónstigar eftir heyrn",d:"Mollgerðir, pentatónískur, heiltóna …",g:"harm",lv:"Miðnám"},
+ {k:"rModeEar",n:"Kirkjutóntegundir eftir heyrn",d:"Allar byrja á sama tóni",g:"harm",lv:"Rytmískt"},
+ {k:"exRhythmHear",n:"Hryndæmi eftir heyrn",d:"Veldu rétta nótnamyndina",g:"rh",lv:"Grunnur"},
+ {k:"mSyncEar",n:"Synkópur eftir heyrn",d:"Áherslur á milli slaga",g:"rh",lv:"Miðnám"},
+ {k:"m68ear",n:"Hryndæmi í 6/8",d:"Tvö slög, þrír áttundapartar í hverju",g:"rh",lv:"Miðnám"},
+ {k:"fTripEar",n:"Þríólur eftir heyrn",d:"Tí-ti-ti á móti tí-tí",g:"rh",lv:"Framhald"},
+ {k:"exMeter",n:"Tví- eða þrískiptur taktur",d:"Finndu þunga slagið",g:"rh",lv:"Grunnur"},
+ {k:"exNoteRead",n:"Nótnalestur",d:"G- og F-lykill",g:"read",lv:"Grunnur"},
+ {k:"exIntRead",n:"Tónbil á blaði",d:"Greindu skrifað tónbil",g:"read",lv:"Grunnur"},
+ {k:"mInt",n:"Öll tónbil á blaði",d:"Líka stækkuð og minnkuð",g:"read",lv:"Miðnám"},
+ {k:"exKeys",n:"Tóntegundir",d:"Formerki og tóntegundir",g:"read",lv:"Grunnur"},
+ {k:"wInt",n:"Skrifaðu tónbil",d:"Á nótnastrenginn",g:"read",lv:"Grunnur"},
+ {k:"wChord",n:"Skrifaðu þríhljóm",d:"Á nótnastrenginn",g:"read",lv:"Grunnur"},
+ {k:"wScale",n:"Skrifaðu tónstiga",d:"Með formerkjum",g:"read",lv:"Grunnur"},
+ {k:"rSymRead7",n:"Hljómtákn: sjöundarhljómar",d:"maj7, 7, m7, m7♭5 og dim7",g:"read",lv:"Rytmískt"}];
+const PLAN_PRE=[
+ {n:"Tónheyrn",d:"Grunnnám",k:["exIntHear","pRel1","wMel","pProg1","exChordHear","exRhythmHear"]},
+ {n:"Tónheyrn",d:"Miðnám",k:["mIntEar","pRel2","wMel","pProg2","mTriadEar","mCad","mSyncEar"]},
+ {n:"Rytmísk tónheyrn",d:"Eftir grunnpróf",k:["mIntEar","pRel2","pProg2","rIIVIEar","fSeventhEar","rModeEar","mSyncEar"]},
+ {n:"Lestur og ritun",d:"Grunnnám",k:["exNoteRead","exIntRead","exKeys","wInt","wChord","wScale"]}];
+function planCfg(){const d={on:true,keys:null,n:8,weak:true};const c=Object.assign(d,store.get("plan")||{});
+  if(!c.keys){const pre=PLAN_PRE[LEVEL==="g"?0:/r$/.test(LEVEL)?2:1];c.keys=pre.k.slice();}
+  c.keys=c.keys.filter(k=>GENS[k]);return c;}
+const planSave=c=>store.set("plan",{on:c.on,keys:c.keys,n:c.n,weak:c.weak});
+const planCat=k=>PLAN_CAT.find(x=>x.k===k);
+/* hver tegund fær jafnan skerf; afgangurinn fer á það sem gengur verst */
+function planPick(c){const S=store.get("stats")||{},K=c.keys.slice(),n=c.n;if(!K.length)return [];
+  const acc=k=>{const a=statAcc(S[k]);return a==null?0.55:a;},need=k=>c.weak?(1.15-acc(k)):1;
+  const cnt={};let order=K.slice();
+  if(n<K.length){/* færri spurningar en tegundir: veikustu og þær sem lengst er síðan voru æfðar */
+    order=K.slice().sort((a,b)=>(need(b)+((Date.now()-((S[b]||{}).t||0))/864e5)*0.08)-(need(a)+((Date.now()-((S[a]||{}).t||0))/864e5)*0.08)).slice(0,n);order.forEach(k=>cnt[k]=1);}
+  else{K.forEach(k=>cnt[k]=Math.floor(n/K.length));let left=n-K.length*Math.floor(n/K.length);
+    const ranked=K.slice().sort((a,b)=>need(b)-need(a)+(Math.random()-.5)*(c.weak?0.15:2));for(let i=0;i<left;i++)cnt[ranked[i%ranked.length]]++;}
+  /* blanda: aldrei sama tegund tvisvar í röð ef hægt er */
+  const out=[];let guard=0;while(out.length<n&&guard++<500){const pool=Object.keys(cnt).filter(k=>cnt[k]>0&&k!==out[out.length-1]);
+    const P=pool.length?pool:Object.keys(cnt).filter(k=>cnt[k]>0);if(!P.length)break;const mx=Math.max(...P.map(k=>cnt[k])),top=P.filter(k=>cnt[k]>=mx-1);const k=pick(top);out.push(k);cnt[k]--;}
+  return out;}
+function planRun(){const r=store.get("planRun");return r&&r.date===dayKey()?r:null;}
+function planStart(fresh){const c=planCfg();let r=planRun();
+  if(!r||fresh||r.i>=r.items.length){r={date:dayKey(),items:planPick(c),i:0,res:[],extra:!!(r&&r.i>=r.items.length)};store.set("planRun",r);}
+  if(!r.items.length){dailyHome();return;}
+  DR.host="daily";DR.plan=true;DR.onEnd=planEnd;NR.mode=2;KQ.basic=true;DR.items=r.items;DR.i=r.i;DR.res=r.res;dailyQ();}
+function planProg(){const r=planRun();if(!r)return;r.i=DR.i+1;r.res=DR.res.slice();store.set("planRun",r);}
+function dMeta(k){if(DMETA[k]){const L=LOTUR[DMETA[k][0]-1];return {n:DMETA[k][1],tag:`Lota ${L.n}`,sub:`Lota ${L.n} · ${L.t}`,c:phaseOf(L.n).c,href:`#lota-${L.n}`};}
+  const P=planCat(k);if(P){const G=PLAN_G[P.g];return {n:P.n,tag:G[0],sub:`${G[0]} · ${P.lv}`,c:G[1],href:"#dagsins"};}
+  return {n:(GENS[k]&&GENS[k].title)||k,tag:"Æfing",sub:"",c:"--accent",href:"#dagsins"};}
+function planEnd(){const D=dailyDays();const first=!D.has(dayKey());D.add(dayKey());store.set("days",[...D].sort().slice(-400));
+  const r=planRun();if(r){r.i=r.items.length;r.res=DR.res.slice();store.set("planRun",r);}
+  const S=store.get("stats")||{},ok=DR.res.filter(v=>v>=.999).length,st=streak();renderDailyCard();DR.plan=false;
+  const by={};DR.items.forEach((k,i)=>{(by[k]=by[k]||[]).push(DR.res[i]);});
+  const h=document.getElementById("daily");
+  h.innerHTML=`<div class="res-hero" style="--c:var(${ok>=DR.items.length*0.75?"--hat":"--open"})"><div class="res-num">${ok}/${DR.items.length}</div><div class="stack" style="gap:6px"><p class="eyebrow">Æfingaplan dagsins búið</p>
+     <h2>${ok===DR.items.length?"Allt rétt!":ok>=DR.items.length*0.75?"Vel gert!":ok>=DR.items.length/2?"Góð æfing!":"Það kemur með æfingunni!"}</h2>
+     <p>${first?`${FI.flame} ${st} ${st===1?"dagur":"dagar"} í röð.${st>1?" Haltu áfram á morgun!":" Komdu aftur á morgun og byrjaðu röðina."}`:"Aukaumferð í dag. Hún telur í framvindunni."}</p>
+     <div class="dh-week">${weekDots()}</div></div></div>
+   <div class="row"><button class="primary" id="pAgain">Aukaumferð</button><button id="pEdit">Breyta planinu</button><a class="btn" href="#forsida">Forsíða</a></div>
+   <h2>Í dag</h2><div class="pl-res">${Object.entries(by).map(([k,v])=>{const M=dMeta(k),a=statAcc(S[k]);return `<div class="pl-ri" style="--c:var(${M.c})"><span class="pl-dots">${v.map(x=>`<i class="${x>=.999?"ok":x>0?"half":"no"}">${x>=.999?"✓":x>0?"½":"✗"}</i>`).join("")}</span><span class="pc-t"><b>${M.n}</b><small>${M.sub}</small></span>${a==null?"":`<span class="wk-bar" title="Síðustu 10 svör"><i style="width:${Math.round(a*100)}%"></i></span><span class="progtxt">${Math.round(a*100)}%</span>`}</div>`;}).join("")}</div>
+   <p class="muted" style="font-size:.88rem">Prósentan er hlutfall réttra svara í síðustu 10 skiptum, hvar sem æfingin var gerð.</p>`;
+  h.querySelector("#pAgain").onclick=()=>planStart(true);h.querySelector("#pEdit").onclick=()=>{dailyHome();const e=document.getElementById("plEditor");if(e){e.open=true;e.scrollIntoView({block:"start",behavior:"smooth"});}};
+  h.scrollIntoView({block:"start"});if(first&&ok>=DR.items.length/2)celebrateDaily(st);}
+function planHome(h){const c=planCfg();let r=planRun();if(!r&&c.keys.length){r={date:dayKey(),items:planPick(c),i:0,res:[]};store.set("planRun",r);}const S=store.get("stats")||{},st=streak(),done=dailyDays().has(dayKey());
+  const tot=r?r.items.length:c.n,i=r?Math.min(r.i,r.items.length):0,fin=r&&r.i>=r.items.length;
+  const ring=(()=>{const R=34,C=2*Math.PI*R,f=tot?i/tot:0;return `<svg viewBox="0 0 84 84" class="pl-ring" aria-hidden="true"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--tint)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${i}/${tot}</text></svg>`;})();
+  const items=r?r.items:[];
+  const chip=k=>{const P=planCat(k)||{n:dMeta(k).n,lv:"",d:"",g:"ear"},on=c.keys.includes(k),a=statAcc(S[k]);
+    return `<button type="button" class="pl-chip" data-k="${k}" aria-pressed="${on}" style="--c:var(${PLAN_G[P.g][1]})"><span class="pl-ck" aria-hidden="true">${on?"✓":"+"}</span><span class="pl-ct"><b>${P.n}${P.nw?` <em>Nýtt</em>`:""}</b><small>${P.d}</small></span><span class="pl-lv">${P.lv}${a==null?"":` · ${Math.round(a*100)}%`}</span></button>`;};
+  h.innerHTML=`<div class="daily-hero pl-hero"><div class="dh-streak"><span class="dh-flame${st?"":" off"}" aria-hidden="true">${st?FI.flame:"✦"}</span><div><b>${st}</b><span>${st===1?"dagur":"dagar"} í röð</span></div></div>
+     <div class="dh-week">${weekDots()}</div>
+     <div class="pl-today">${ring}<div class="stack" style="gap:6px"><b class="pl-ttl">${fin?"Planið er búið í dag":i?"Hálfnað. Haltu áfram!":done?"Þú hefur æft í dag":"Æfingaplanið þitt í dag"}</b>
+       <div class="pl-todo">${items.map((k,j)=>{const v=r?r.res[j]:null,M=dMeta(k);return `<span class="pl-t${j<i?(v>=.999?" ok":v>0?" half":" no"):""}" style="--c:var(${M.c})" title="${M.n}">${M.n}</span>`;}).join("")}</div></div></div>
+     <div class="row"><button class="primary btn-big" id="pGo">${fin?"Aukaumferð":i?"Halda áfram":"Byrja"} <span aria-hidden="true">→</span></button>${i&&!fin?`<button id="pNew" class="small">Nýtt plan fyrir daginn</button>`:""}</div></div>
+   <details class="pl-edit" id="plEditor"${c.keys.length?"":" open"}><summary><span><b>Æfingaplanið mitt</b><small>${c.keys.length} tegundir · ${c.n} spurningar á dag${c.weak?" · veikleikar fá meira":""}</small></span><span class="pl-sum-go" aria-hidden="true">Breyta</span></summary>
+     <div class="stack">
+       <div class="set-row"><span class="set-l">Byrjaðu á tilbúnu plani</span><div class="pl-pre">${PLAN_PRE.map((p,j)=>`<button type="button" data-p="${j}"><b>${p.n}</b><small>${p.d}</small></button>`).join("")}</div></div>
+       <div class="row pl-opts"><div class="set-row"><span class="set-l">Spurningar á dag</span><div class="seg" id="plN">${[5,6,7,8,9,10].map(n=>`<button type="button" data-v="${n}" aria-pressed="${c.n===n}">${n}</button>`).join("")}</div></div>
+         <div class="set-row"><span class="set-l">Dreifing</span><div class="seg" id="plW"><button type="button" data-v="1" aria-pressed="${c.weak}">Veikleikar fá meira</button><button type="button" data-v="0" aria-pressed="${!c.weak}">Jöfn dreifing</button></div></div></div>
+       ${Object.entries(PLAN_G).map(([g,G])=>`<div class="pl-grp"><h3 style="--c:var(${G[1]})">${G[0]}</h3><div class="pl-chips">${PLAN_CAT.filter(x=>x.g===g&&GENS[x.k]).map(x=>chip(x.k)).join("")}</div></div>`).join("")}
+       <p class="muted" style="font-size:.88rem">Veldu þær æfingar sem þú vilt hafa í planinu. Spurningunum er dreift jafnt á tegundirnar, og ef þú velur „Veikleikar fá meira“ fær það sem gengur verst aukaspurningar. Planið vistast í þessum vafra.</p></div></details>
+   <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" style="font-size:.9rem">Viltu frekar blandaða æfingu úr öllu efninu?</span><button class="small" id="pMix">Blönduð æfing dagsins</button></div>`;
+  const upd=()=>{planSave(c);const keep=h.querySelector("#plEditor").open;const rr=planRun();if(rr&&rr.i===0){store.set("planRun",null);}planHome(h);h.querySelector("#plEditor").open=keep;};
+  h.querySelector("#pGo").onclick=()=>{if(!c.keys.length){h.querySelector("#plEditor").open=true;return;}planStart(fin);};
+  const pn=h.querySelector("#pNew");if(pn)pn.onclick=()=>{store.set("planRun",null);planHome(h);};
+  h.querySelector("#pMix").onclick=dailyStart;
+  h.querySelectorAll(".pl-chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;c.keys=c.keys.includes(k)?c.keys.filter(x=>x!==k):c.keys.concat(k);upd();});
+  h.querySelectorAll(".pl-pre button").forEach(b=>b.onclick=()=>{c.keys=PLAN_PRE[+b.dataset.p].k.filter(k=>GENS[k]);upd();});
+  h.querySelectorAll("#plN button").forEach(b=>b.onclick=()=>{c.n=+b.dataset.v;upd();});
+  h.querySelectorAll("#plW button").forEach(b=>b.onclick=()=>{c.weak=b.dataset.v==="1";upd();});}
+
+/* ---- nýjar tónheyrnaræfingar fyrir planið ---- */
+const PL_SOLF=["dó","re","mí","fa","só","la","tí"];
+/* tónar í tóntegund: kadensa I–IV–V–I gefur tóntegundina, svo kemur einn tónn */
+function relGen(chrom){const K=pick(KEYS.filter(k=>k.n<=3&&k.maj!=="Fís")),sc=keyScale(K),t0=sc[0].midi,base=t0>=63?t0-12:t0;
+  const DI=[0,2,4,5,7,9,11],CH=[[1,"♭2",1,-1],[3,"♭3",2,-1],[6,"♯4",3,1],[8,"♭6",5,-1],[10,"♭7",6,-1]];
+  let semi,lab,li,acc;
+  if(chrom&&Math.random()<0.4){const c=pick(CH);semi=c[0];lab=c[1];const s=sc[c[2]];li=s.li;acc=s.acc+c[3];}
+  else{const dg=rnd(7);semi=DI[dg];lab=String(dg+1);li=sc[dg].li;acc=sc[dg].acc;}
+  const oct=semi<5&&Math.random()<0.35?12:0,target=base+semi+oct;
+  const name=nm(li,acc),chordAt=(r,q)=>[r-12,r,r+(q?3:4),r+7].map(m=>m+(r<base+3?12:0));
+  const cad=()=>{const t=now()+0.05;[[0,0],[5,0],[7,0],[0,0]].forEach(([s],i)=>{const r=base+s;[r-12,...[0,4,7].map(x=>{let m=r+x;while(m>base+9)m-=12;while(m<base-1)m+=12;return m;})].forEach(m=>tone(m,t+i*0.55,0.5,0.12));});return t+4*0.55+0.35;};
+  const labels=chrom?["1","♭2","2","♭3","3","4","♯4","5","♭6","6","♭7","7"]:["1","2","3","4","5","6","7"];
+  const opt=l=>{const d=/\d/.exec(l)[0]-1;return {html:`<b>${l}</b>${/[♭♯]/.test(l)?"":`<small class="pl-sf">${PL_SOLF[d]}</small>`}`,v:l};};
+  return {q:`Fyrst heyrir þú tóntegundina (I – IV – V – I), svo einn tón. Hvaða sæti í tónstiganum er tónninn?`,optClass:"row pl-degs",
+    options:labels.map(opt),answer:lab,
+    explain:`Tónninn var ${lab}${/[♭♯]/.test(lab)?"":` (${PL_SOLF[+lab-1]})`}. Í ${K.maj}-dúr er það ${name}.`,
+    play:()=>{stopAll();const t=cad();tone(target,t,1.3,0.24);},play2:()=>{stopAll();tone(target,now()+0.05,1.3,0.24);},play2Label:"▶ Bara tónninn"};}
+/* hljómagangar: fjórir hljómar sem byrja á I, raddfærðir með sem minnstri hreyfingu */
+const PL_RN={I:[0,0],ii:[2,1],iii:[4,1],IV:[5,0],V:[7,0],vi:[9,1]};
+const plRN=k=>HB.r&&k===k.toLowerCase()?k.toUpperCase()+"m":k;
+function progGen(set){const mk=()=>{const s=["I"];while(s.length<4){const c=pick(set.filter(x=>x!==s[s.length-1]&&!(s.length===3&&x==="I"&&s[1]==="I")));s.push(c);}return s;};
+  const right=mk(),key=right.join(" – "),ops=new Map([[key,right]]);let g=0;
+  while(ops.size<4&&g++<200){const v=right.slice(),n=1+(Math.random()<0.4?1:0);for(let j=0;j<n;j++){const p=1+rnd(3);v[p]=pick(set.filter(x=>x!==v[p]&&x!==v[p-1]&&(p===3||x!==v[p+1])));}ops.set(v.join(" – "),v);}
+  const KS=[[0,"C"],[2,"D"],[5,"F"],[7,"G"],[9,"A"],[10,HB.r?"B♭":"B"]],[tp,kn]=pick(KS);
+  const voice=()=>{let prev=[64,67,72].map(m=>m+tp-(tp>5?12:0));return right.map((rn,i)=>{const [r,mi]=PL_RN[rn],root=tp+r,pcs=[root,root+(mi?3:4),root+7].map(x=>((x%12)+12)%12);
+      let best=null;for(let lo=57;lo<=66;lo++){const cand=[];for(let m=lo;m<lo+14&&cand.length<3;m++)if(pcs.includes(m%12)&&!cand.some(c=>c%12===m%12))cand.push(m);if(cand.length<3)continue;const cost=cand.reduce((a,m,j)=>a+Math.abs(m-prev[j]),0);if(!best||cost<best.c)best={c:cost,v:cand};}
+      prev=best.v;let b=40+((root%12)+12)%12;if(b>51)b-=12;return [b,...best.v];});};
+  const V=voice();const lab=s=>s.map(plRN).join(" – ");
+  return {q:"Hvaða hljómagang heyrir þú? Fyrsti hljómurinn er alltaf I.",optClass:"row pl-prog",options:shuffle([...ops.values()]).map(v=>({label:lab(v),v:v.join(" – ")})),answer:key,
+    explain:`Hljómagangurinn var ${lab(right)}, hér í ${kn}-dúr.`,
+    play:()=>{stopAll();const t=now()+0.05;V.forEach((ch,i)=>ch.forEach((m,j)=>tone(m,t+i*1.05,i===3?1.7:0.98,j?0.13:0.16)));},
+    play2:()=>{stopAll();const t=now()+0.05;V[0].forEach((m,j)=>tone(m,t,1.2,j?0.13:0.16));},play2Label:"▶ I (heimahljómur)"};}
+Object.assign(GENS,{
+ pRel1:{title:"Tónar í tóntegund",gen:()=>relGen(false)},
+ pRel2:{title:"Tónar í tóntegund, krómatískt",gen:()=>relGen(true)},
+ pProg1:{title:"Hljómagangar eftir heyrn",gen:()=>progGen(["I","IV","V","vi"])},
+ pProg2:{title:"Hljómagangar eftir heyrn: allir heimahljómar",gen:()=>progGen(["I","ii","iii","IV","V","vi"])}});
 
 function renderWriteQ(body,Q){
   body.appendChild(el("div",{class:"q"},Q.task.prompt));
