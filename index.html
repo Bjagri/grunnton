@@ -1430,20 +1430,20 @@ const PIANO={buf:{},keys:[],ready:false,bus:null};
     const done=()=>{if(--left===0){PIANO.keys=Object.keys(PIANO.buf).map(Number).sort((a,b)=>a-b);PIANO.ready=PIANO.keys.length>10;}};
     try{const pr=dc.decodeAudioData(u.buffer,b=>{PIANO.buf[k]=b;done();},()=>done());if(pr&&pr.catch)pr.catch(()=>{});}catch(e){done();}});
 })();
-function makeIR(c,sec=1.6,decay=3.2){const n=Math.floor(c.sampleRate*sec),ir=c.createBuffer(2,n,c.sampleRate);
-  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-x,decay)*(i<c.sampleRate*0.01?i/(c.sampleRate*0.01):1);}}return ir;}
+function makeIR(c,sec=2.2,decay=3.4){const n=Math.floor(c.sampleRate*sec),ir=c.createBuffer(2,n,c.sampleRate),pre=Math.floor(c.sampleRate*0.012);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=pre;i<n;i++){const x=(i-pre)/(n-pre),a=0.55*(1-x)+0.06;lp+=((Math.random()*2-1)-lp)*a;d[i]=lp*1.8*Math.pow(1-x,decay)*(i-pre<c.sampleRate*0.008?(i-pre)/(c.sampleRate*0.008):1);}}return ir;}
 function ac(){
   if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
-    const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
-    MASTER=AC.createGain();MASTER.gain.value=0.9;MASTER.connect(comp);comp.connect(AC.destination);
-    const bus=AC.createGain(),wet=AC.createGain(),cv=AC.createConvolver();cv.buffer=makeIR(AC);wet.gain.value=0.16;
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=2.5;comp.knee.value=10;comp.attack.value=0.012;comp.release.value=0.3;
+    MASTER=AC.createGain();MASTER.gain.value=1.05;MASTER.connect(comp);comp.connect(AC.destination);
+    const bus=AC.createGain(),wet=AC.createGain(),cv=AC.createConvolver();cv.buffer=makeIR(AC);wet.gain.value=0.2;
     bus.connect(MASTER);bus.connect(cv);cv.connect(wet);wet.connect(MASTER);PIANO.bus=bus;}
   if(AC.state==="suspended")AC.resume();
   return AC;
 }
 let SPEED=1,SCAL=true,ORIGIN=0;
 try{const v=parseFloat(localStorage.getItem("tfs:speed"));if(v>=0.5&&v<=1.5)SPEED=v;}catch(e){}
-function stopAll(){ACTIVE.forEach(n=>{try{n.stop()}catch(e){}});ACTIVE=[];ORIGIN=ac().currentTime+0.06;SCAL=true;}
+function stopAll(){ACTIVE.forEach(n=>{try{n.stop()}catch(e){}});ACTIVE=[];ONSET={};ORIGIN=ac().currentTime+0.06;SCAL=true;}
 function scaleT(t){return SCAL&&SPEED!==1&&t>=ORIGIN-0.001?ORIGIN+(t-ORIGIN)/SPEED:t;}
 function rawTone(...a){const s=SCAL;SCAL=false;tone(...a);SCAL=s;}
 function rawKnock(...a){const s=SCAL;SCAL=false;knock(...a);SCAL=s;}
@@ -1453,14 +1453,21 @@ function speedCtl(){const w=el("label",{class:"spd",title:"Hraði tóndæma"});c
   w.innerHTML=`<span class="spd-l">Hraði</span><span aria-hidden="true" class="mus spd-ic">𝅝</span><input type="range" class="spd-in" id="${id}" min="50" max="150" step="10" value="${Math.round(SPEED*100)}" aria-label="Hraði tóndæma"><span aria-hidden="true" class="mus spd-ic">𝅘𝅥𝅯</span><span class="spd-v">${Math.round(SPEED*100)}%</span>`;
   w.querySelector("input").oninput=e=>setSpeed(+e.target.value/100);return w;}
 const mf=m=>440*Math.pow(2,(m-69)/12);
+/* nótur sem hefjast saman (hljómur) eru jafnaðar í styrk og brotnar örlítið, eins og píanóleikari myndi slá þær */
+let ONSET={};
 function pianoTone(m,t,dur,vol){
   const c=AC;let s=PIANO.keys[0];for(const k of PIANO.keys)if(Math.abs(k-m)<Math.abs(s-m))s=k;
+  const key=Math.round(t*40),B=(ONSET[key]=ONSET[key]||[]),idx=B.length;
+  if(idx===0&&Object.keys(ONSET).length>400){const lim=Math.round((c.currentTime-4)*40);for(const k in ONSET)if(+k<lim)delete ONSET[k];}
+  t+=Math.min(idx,5)*0.006;
+  const vel=vol*(0.93+Math.random()*0.12);
   const src=c.createBufferSource();src.buffer=PIANO.buf[s];src.playbackRate.value=Math.pow(2,(m-s)/12);
-  const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(16000,900+32000*vol);lp.Q.value=0.5;
-  const g=c.createGain(),pk=Math.min(1,vol*2);
-  g.gain.setValueAtTime(pk,t);
-  const off=t+Math.max(0.06,dur),rel=dur<0.15?0.03:0.09;
-  g.gain.setValueAtTime(pk,off);g.gain.setTargetAtTime(0.0001,off,rel);
+  const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(9000,1100+9000*vel+mf(m)*1.5);lp.Q.value=0.35;
+  const g=c.createGain();
+  const off=t+Math.max(0.06,dur),rel=dur<0.15?0.035:dur<0.45?0.11:0.26;
+  const e={g,pk:Math.min(1,vel*1.75),t,off,rel};B.push(e);
+  const sc=1/Math.pow(B.length,0.55);
+  B.forEach(x=>{const gg=x.g.gain;gg.cancelScheduledValues(0);const p=x.pk*sc;gg.setValueAtTime(0,x.t);gg.linearRampToValueAtTime(p,x.t+0.004);gg.setValueAtTime(p,x.off);gg.setTargetAtTime(0.0001,x.off,x.rel);});
   src.connect(lp);lp.connect(g);g.connect(PIANO.bus||MASTER);
   src.start(t);src.stop(Math.min(off+rel*8,t+src.buffer.duration/src.playbackRate.value));ACTIVE.push(src);
 }
@@ -1489,6 +1496,9 @@ function knock(t,acc=false,vol=0.5){ // mjúkt tikk (viðarkubbur, dempaður)
 function now(){return ac().currentTime+0.06;}
 function playSeq(midis,step=0.45,dur=0.42,vol=0.22){stopAll();let t=now();midis.forEach(m=>{if(Array.isArray(m))m.forEach(x=>tone(x,t,dur,vol*0.8));else if(m!=null)tone(m,t,dur,vol);t+=step;});}
 function playChord(ms,dur=1.3){stopAll();const t=now();ms.forEach(m=>tone(m,t,dur,0.17));}
+/* hljómur fyrir tónheyrn: brotinn með pedal (tónarnir hljóma áfram), svo í samhljómi með grunntóninn tvöfaldaðan í bassa */
+function earChord(ms,arp=true){stopAll();const t=now(),st=0.42;if(arp)ms.forEach((m,i)=>tone(m,t+i*st,(ms.length-i)*st+0.1,0.19));
+  const t2=t+(arp?ms.length*st+0.3:0);tone(ms[0]-12,t2,1.7,0.13);ms.forEach(m=>tone(m,t2,1.7,0.16));}
 
 /* ============ THEORY HELPERS ============ */
 const LET=["c","d","e","f","g","a","h"],OFF=[0,2,4,5,7,9,11];
@@ -2044,8 +2054,8 @@ document.getElementById("l8chords").innerHTML=staffSVG({clef:"g",items:[
   {notes:[{d:28},{d:30},{d:32}],over:"I",label:"C"},{notes:[{d:31},{d:33},{d:35}],over:"IV",label:"F"},{notes:[{d:32},{d:34},{d:36}],over:"V",label:"G"},{bar:1},
   {notes:[{d:28},{d:30},{d:32}],label:"C-dúr"},{notes:[{d:28},{d:30,acc:-1},{d:32}],label:"c-moll"}],step:44,scale:1.4,height:120});
 quiz(document.getElementById("exChordHear"),{kind:"Tónheyrn",title:"Dúr eða moll?",intro:"Hljómurinn er fyrst leikinn brotinn og svo í samhljómi.",
-  gen(){const r=53+rnd(12),maj=Math.random()<.5,ms=[r,r+(maj?4:3),r+7];
-    return {play:()=>{stopAll();const t=now();ms.forEach((m,i)=>tone(m,t+i*0.42,0.4,0.2));ms.forEach(m=>tone(m,t+1.35,1.3,0.15));},play2:()=>playChord(ms),play2Label:"▶ Bara samhljómur",
+  gen(){const r=55+rnd(9),maj=Math.random()<.5,ms=[r,r+(maj?4:3),r+7];
+    return {play:()=>earChord(ms),play2:()=>earChord(ms,false),play2Label:"▶ Bara samhljómur",
       options:[{v:true,label:"Dúr"},{v:false,label:"Moll"}],answer:maj,explain:maj?"Stór þríund neðst: bjartur hljómur.":"Lítil þríund neðst: dimmari hljómur."};}});
 quiz(document.getElementById("exChordRead"),{kind:"Lestur",title:"Dúr- eða mollhljómur á blaði?",intro:"Athugaðu neðri þríundina: stór (4 hálftónar) eða lítil (3)?",
   gen(){let rd,maj,mid,top,ok=false;while(!ok){rd=28+rnd(6);maj=Math.random()<.5;const rootAcc=0;mid=intervalNote(rd,rootAcc,{s:maj?4:3,num:3});top=intervalNote(rd,rootAcc,{s:7,num:5});ok=Math.abs(mid.acc)<=1&&Math.abs(top.acc)<=1;}
@@ -4536,7 +4546,7 @@ const LVGEN={
  mTriad:{kind:"Tónfræði",title:"Hvaða þríhljómur?",intro:"Skoðaðu þríundirnar: stór+lítil = dúr, lítil+stór = moll, lítil+lítil = minnkaður, stór+stór = stækkaður.",
   gen(){const t=pick(Object.keys(TRI)),c=mkTriad(t);return {html:chordSvg([c.notes]),options:Object.keys(TRI).map(k=>({label:TRI_N[k],v:k})),answer:t,explain:`${TRI_N[t]}: ${TRI[t][0]===4?"stór":"lítil"} þríund neðst, ${TRI[t][1]-TRI[t][0]===4?"stór":"lítil"} þríund ofan á.`,play:()=>playSeq([...c.ms,c.ms],0.4,0.4)};}},
  mTriadEar:{kind:"Tónheyrn",title:"Þríhljómar eftir heyrn",intro:"Dúr, moll, minnkaður eða stækkaður? Hljómurinn er leikinn brotinn og svo í samhljómi.",
-  gen(){const t=pick(Object.keys(TRI)),r=55+rnd(8),ms=[r,r+TRI[t][0],r+TRI[t][1]];return {q:"Hvaða hljómgerð heyrir þú?",options:Object.keys(TRI).map(k=>({label:TRI_N[k],v:k})),answer:t,explain:"Dúr hljómar bjart, moll dekkra, minnkaður þröngt og spennt, stækkaður opið og svífandi.",play:()=>playSeq([...ms,ms],0.42,0.42)};}},
+  gen(){const t=pick(Object.keys(TRI)),r=55+rnd(8),ms=[r,r+TRI[t][0],r+TRI[t][1]];return {q:"Hvaða hljómgerð heyrir þú?",options:Object.keys(TRI).map(k=>({label:TRI_N[k],v:k})),answer:t,explain:"Dúr hljómar bjart, moll dekkra, minnkaður þröngt og spennt, stækkaður opið og svífandi.",play:()=>earChord(ms),play2:()=>earChord(ms,false),play2Label:"▶ Bara samhljómur"};}},
  mInv:{kind:"Tónfræði",title:"Hljómhvörf",intro:"Hvaða tónn er neðst? Grunntónn = grunnstaða, þríund = 1. hljómhvarf (sexundarhljómur), fimmund = 2. hljómhvarf (ferundsexundarhljómur).",
   gen(){const inv=rnd(3),c=mkTriad(pick(["dur","moll"]),inv),L=["Grunnstaða","1. hljómhvarf","2. hljómhvarf"];return {html:chordSvg([c.notes]),options:L.map((x,i)=>({label:x,v:i})),answer:inv,explain:`${["Grunntónninn","Þríundin","Fimmundin"][inv]} er neðst: ${L[inv].toLowerCase()}.`,play:()=>playChord(c.ms)};}},
  mMinor:{kind:"Tónfræði",title:"Þrenns konar moll",intro:"Hreinn moll fylgir formerkjunum. Hljómhæfur hækkar 7. tóninn. Laghæfur hækkar 6. og 7. tóninn á leiðinni upp.",
@@ -4571,7 +4581,7 @@ const LVGEN={
  fSeventh:{kind:"Hljómfræði",title:"Sjöundarhljómar",intro:"Fimm algengustu sjöundarhljómarnir í grunnstöðu.",
   gen(){const n=pick(Object.keys(SEV)),c=mkSeventh(n);return {html:chordSvg([c.notes]),options:Object.keys(SEV).map(x=>({label:x,v:x})),answer:n,explain:`${n}: ${SEV[n].join(", ")} hálftónar frá grunntóni.`,play:()=>playSeq([...c.ms,c.ms],0.38,0.38)};}},
  fSeventhEar:{kind:"Tónheyrn",title:"Sjöundarhljómar eftir heyrn",intro:"Hljómurinn er leikinn brotinn og svo í samhljómi.",
-  gen(){const n=pick(Object.keys(SEV)),r=53+rnd(8),ms=[r,...SEV[n].map(s=>r+s)];return {q:"Hvaða sjöundarhljóm heyrir þú?",options:Object.keys(SEV).map(x=>({label:x,v:x})),answer:n,explain:"",play:()=>playSeq([...ms,ms],0.4,0.4)};}},
+  gen(){const n=pick(Object.keys(SEV)),r=53+rnd(8),ms=[r,...SEV[n].map(s=>r+s)];return {q:"Hvaða sjöundarhljóm heyrir þú?",options:Object.keys(SEV).map(x=>({label:x,v:x})),answer:n,explain:"",play:()=>earChord(ms),play2:()=>earChord(ms,false),play2Label:"▶ Bara samhljómur"};}},
  fSevInv:{kind:"Hljómfræði",title:"Hljómhvörf sjöundarhljóma",intro:"Grunnstaða (7), 1. hljómhvarf (6/5), 2. hljómhvarf (4/3), 3. hljómhvarf (2).",
   gen(){const inv=rnd(4),c=mkSeventh("Forhljómur með sjöund (V7)");let ns=c.notes.slice(),ms=c.ms.slice();for(let i=0;i<inv;i++){const x=ns.shift();ns.push({d:x.d+7,acc:x.acc});ms.push(ms.shift()+12);}
    const L=["Grunnstaða (7)","1. hljómhvarf (6/5)","2. hljómhvarf (4/3)","3. hljómhvarf (2)"];return {html:chordSvg([ns]),options:L.map((x,i)=>({label:x,v:i})),answer:inv,explain:`${["Grunntónn","Þríund","Fimmund","Sjöund"][inv]} er neðst.`,play:()=>playChord(ms)};}},
@@ -4713,9 +4723,9 @@ Object.assign(LVGEN,{
    for(const q2 of shuffle(Object.keys(RQ).filter(x=>x!==q&&RQ[x].iv.length===RQ[q].iv.length))){const n2=[nm(c.li,c.acc)];let ok=true;const r=dMidi(28+c.li,c.acc);RQ[q2].iv.forEach(([st,se])=>{const dd=28+c.li+st,aa=(r+se)-dMidi(dd,0);if(Math.abs(aa)>1)ok=false;n2.push(nm(((dd%7)+7)%7,aa));});const s=n2.join(" – ");if(ok&&s!==right)wr.add(s);if(wr.size>=3)break;}
    return {q:`Hvaða nótur eru í ${rs(c.sym)}?`,options:shuffle([right,...[...wr].slice(0,3)]).map(x=>({label:x,v:x})),answer:right,explain:`${c.sym} = ${right}.`,play:()=>playSeq([...c.ms,c.ms],0.38,0.38)};}},
  rSymEar3:{kind:"Tónheyrn",title:"Þríhljómar eftir heyrn",intro:"Dúr, moll, minnkaður, stækkaður eða sus4?",
-  gen(){const q=pick(["","m","dim","aug","sus4"]),r=53+rnd(8),ms=[r,...RQ[q].iv.map(x=>r+x[1])],L=k=>`C${RQ[k].s} · ${RQ[k].n}`;return {q:"Hvaða hljóm heyrir þú?",options:["","m","dim","aug","sus4"].map(k=>({html:rs(L(k)),v:k})),answer:q,explain:`${RQ[q].n}.`,play:()=>playSeq([...ms,ms],0.4,0.4)};}},
+  gen(){const q=pick(["","m","dim","aug","sus4"]),r=55+rnd(8),ms=[r,...RQ[q].iv.map(x=>r+x[1])],L=k=>`C${RQ[k].s} · ${RQ[k].n}`;return {q:"Hvaða hljóm heyrir þú?",options:["","m","dim","aug","sus4"].map(k=>({html:rs(L(k)),v:k})),answer:q,explain:`${RQ[q].n}.`,play:()=>earChord(ms),play2:()=>earChord(ms,false),play2Label:"▶ Bara samhljómur"};}},
  rSymEar7:{kind:"Tónheyrn",title:"Sjöundarhljómar eftir heyrn",intro:"maj7, 7, m7, m7♭5 eða dim7?",
-  gen(){const Qs=["maj7","7","m7","m7b5","dim7"],q=pick(Qs),r=50+rnd(8),ms=[r,...RQ[q].iv.map(x=>r+x[1])];return {q:"Hvaða sjöundarhljóm heyrir þú?",options:Qs.map(k=>({html:rs(`C${RQ[k].s} · ${RQ[k].n}`),v:k})),answer:q,explain:`${RQ[q].n}.`,play:()=>playSeq([...ms,ms],0.4,0.4)};}},
+  gen(){const Qs=["maj7","7","m7","m7b5","dim7"],q=pick(Qs),r=52+rnd(8),ms=[r,...RQ[q].iv.map(x=>r+x[1])];return {q:"Hvaða sjöundarhljóm heyrir þú?",options:Qs.map(k=>({html:rs(`C${RQ[k].s} · ${RQ[k].n}`),v:k})),answer:q,explain:`${RQ[q].n}.`,play:()=>earChord(ms),play2:()=>earChord(ms,false),play2Label:"▶ Bara samhljómur"};}},
  rSystems:{kind:"Hljómtákn",title:"Ólík hljómtáknakerfi",intro:"Sami hljómur er skrifaður á fleiri en einn veg. Lærðu að þekkja þá alla.",
   gen(){const S=[["Cmaj7","CΔ7, CM7 og Cma7"],["Cm7","C–7, Cmi7 og Cmin7"],["Cm7♭5","Cø7 og C–7♭5"],["Cdim7","C°7"],["C+","Caug og C(♯5)"],["Cdim","C° og Cmi(♭5)"],["Cm(maj7)","C–Δ7 og CmiMa7"],["C7sus4","C7sus og Gm7/C"]];
    const [a,b]=pick(S);return {q:`Hvaða hljómur er skrifaður ${rs(b)}?`,options:opts4(a,S.map(x=>x[0])).map(o=>({html:rs(o.label),v:o.v})),answer:a,explain:`${b} = ${a}.`};}},
